@@ -2,7 +2,7 @@
 .SYNOPSIS
     Automated bidirectional sync script for Novel-Writing engine and story repository.
 .DESCRIPTION
-    Pulls upstream updates from GitHub (Mostakim2005/Novel-Writing), stages any local
+    Pulls upstream updates from GitHub (Mostakim2005/novel-writing), stages any local
     engine or story changes, creates a timestamped commit, and pushes to remote.
     Also synchronizes secondary clone in Agentic Harness if present.
 .PARAMETER Message
