@@ -10,6 +10,7 @@ $RECYCLE.BIN/
 *.bak
 *.swp
 *~
+*.log
 
 # Obsidian vault cache / workspace overrides (if opened as separate vault)
 .obsidian/workspace*.json
