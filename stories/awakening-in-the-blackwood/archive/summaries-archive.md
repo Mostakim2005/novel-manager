@@ -1,0 +1,16 @@
+# Chapter Summaries Historical Archive
+
+## History
+## History
+- **This file is the chronological record.** Keep approved chapter entries instead of replacing prior chapters.
+- **Chapters 1–11 (draft):** Updated with the human’s clarifications on Blessed Ones, succession, geography, language, [[julian|Julian]]’s cover identity, Westfall’s informal agreement, the campaign timeline, and the privately accepted harem dynamic.
+- **2026-10-31:** Clarified the Chapter 11 audience boundary: only [[eldest-princess|the Princess]]’s close trusted retinue heard the gazebo dialogue and test; other guests and guards saw the exchange from a distance.
+- **2026-10-31 — Status sync:** Chapter headings 1–11 relabeled from `draft` to `canon`; each chapter had already passed when the human moved on to the next (rule 9/e1), but the heading labels were never updated. Chapter 12 was already canon; Chapter 13 was still draft at that time and has since passed — see the 2026-11-02 entry below.
+- **2026-11-02 — Structural pass:** Moved the stray mid-file `## History` block (which had been left between the Chapter 11 and Chapter 12 entries) to the single end-of-file History section, after the last chapter entry. No chapter summary, event bullet, continuity note, or question flag was changed.
+- **2026-11-02 — Chapter 13 canon:** The human approved Chapter 13 — *A Thousand Quiet Signals* as canon. Added its complete entry (executive summary, event log, continuity changes, open flags) from the on-disk prose, relabeled the chapter `draft` → `canon`, and recorded the [[vance|Vance]]/[[beatrice|Beatrice]] household-location correction. Chapters 1–13 are now canon.
+- **2026-11-02 — Story title:** *Awakening in the Blackwood*, formerly *Julian-Medieval*. The rename is metadata only; no chapter, event, or status changed.
+- **2026-11-02 — Chapter 8 and 9 rewritten to the corrected campaign timeline:** The human ruled that the bandits were in fact destroyed within the first month, and that the clearance curve the crown received (five, twenty, forty-five percent, near completion) was a deliberate fiction designed to keep emergency authority alive long enough to complete the internal purge. Chapters 8 and 9 were rebuilt to that ruling. Chapter 8 was re-anchored to [[vance|Vance]]'s POV and now carries the reasoning behind the curve; Chapter 9 was reduced from three mutually exclusive court scenes to a single staged progression and re-anchored entirely to [[vance|Vance]]'s POV, with [[julian|Julian]] present but never entered. Chapter 7's "no survivors" rule was narrowed to witnesses of [[julian|Julian]], which reconciles it with the three caged bandits in Chapter 9. Chapter 12's opening was trimmed so it no longer re-narrates the end of Chapter 11. Q-009, Q-016 and Q-018 were closed.
+- **2026-11-02 — Summaries and roster completed:** Chapter 8, 9 and 12 entries revised to match the rewritten prose. Added sheets for [[bram|Bram]], [[duncan|Duncan]], [[old-caleb|Old Caleb]], [[garrick|Lord Garrick]] and [[corbin|Duke Corbin]], and recorded [[reeve-thorne|Reeve Thorne]]'s death in the purge.
+
+## Archive (Superseded Notes — Ignore)
+- **Source sections 1–51:** Their prose remains in the consolidated chapters; former chapter labels are retained as in-chapter headings.

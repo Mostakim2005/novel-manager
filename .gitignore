@@ -1,0 +1,23 @@
+# OS & system metadata
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# Temporary & swap files
+*.tmp
+*.bak
+*.swp
+*~
+
+# Obsidian vault cache / workspace overrides (if opened as separate vault)
+.obsidian/workspace*.json
+.obsidian/cache/
+.trash/
+
+# Python / Node artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+node_modules/
