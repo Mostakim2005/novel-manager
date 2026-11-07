@@ -117,3 +117,20 @@ A story-agnostic novel-writing pipeline built as a lean Markdown knowledge base 
 - `stories/<story-name>/` — one story's active canon, volatile handoff, and entity sheets.
 - `stories/<story-name>/summaries/` — modular per-chapter summaries (`chXX-summary.md`).
 - `stories/<story-name>/archive/` — externalized archives (superseded notes, completed queue items, retired questions, completed arc event logs).
+
+---
+
+## 5. Repository Sync & Mirror Protocol (On-Demand)
+
+- **On-Demand Only (No Background Daemons or Schedulers):** Syncing between this repository, GitHub (`Mostakim2005/novel-writing`), and its secondary mirror is strictly on-demand. Never configure background polling daemons or scheduled tasks.
+- **Triggering Sync via Agent or Shell:**
+  - Whenever the human asks to *"sync novel"*, *"save to github"*, *"push novel"*, or at the conclusion of an approved writing session, run:
+    ```powershell
+    powershell -NoProfile -ExecutionPolicy Bypass -File .\sync.ps1 -Message "<Brief descriptive commit message>"
+    ```
+  - **What `sync.ps1` executes:**
+    1. Fetches and rebases with `origin main` on GitHub.
+    2. Stages and commits local changes with the provided description.
+    3. Pushes cleanly to GitHub (`Mostakim2005/novel-writing`).
+    4. Automatically pulls and syncs the secondary clone (`C:\Users\kazir\Documents\Agentic Harness\Novel Writing` or `Obsidian Vaults\Nihon\Novel`).
+
