@@ -73,14 +73,26 @@ Novel-Writing/
 
 ## 3. Automated Syncing
 
-To synchronize local edits (prose, character sheets, engine rules) with the private GitHub repository:
+The repository includes a multi-tiered sync system that keeps your Obsidian workspace, `Agentic Harness`, and the private GitHub repository automatically in sync without manual git commands:
 
-* **From Windows Explorer:** Double-click [`sync.bat`](file:///C:/Users/kazir/Documents/Obsidian%20Vaults/Nihon/Novel/sync.bat).
-* **From PowerShell:**
-  ```powershell
-  .\sync.ps1 -Message "Completed chapter 14 revision"
-  ```
-The sync script auto-fetches, rebases with auto-stash, stages changes, commits with a timestamp, and pushes to `origin/main`.
+1. **Automatic Background Task (Active):**
+   * Registered as a Windows Scheduled Task (`NovelWriting-AutoSync`).
+   * Runs every 10 minutes silently in the background (`-WindowStyle Hidden`).
+   * Fetches remote updates, commits local edits with a timestamp, and pushes to GitHub.
+   * Also synchronizes the secondary clone at `Agentic Harness\Novel Writing`.
+   * Management scripts:
+     * [`register-autosync-task.ps1`](file:///C:/Users/kazir/Documents/Obsidian%20Vaults/Nihon/Novel/register-autosync-task.ps1) (re-install / update task)
+     * [`unregister-autosync-task.ps1`](file:///C:/Users/kazir/Documents/Obsidian%20Vaults/Nihon/Novel/unregister-autosync-task.ps1) (remove task)
+
+2. **Real-Time Watcher Daemon (Optional Instant Sync):**
+   * [`watch-sync.ps1`](file:///C:/Users/kazir/Documents/Obsidian%20Vaults/Nihon/Novel/watch-sync.ps1): Watches file modifications in real-time, waits for a 60-second typing debounce window, and immediately commits and pushes.
+   * Double-click [`start-watcher.vbs`](file:///C:/Users/kazir/Documents/Obsidian%20Vaults/Nihon/Novel/start-watcher.vbs) to launch it 100% hidden in the background.
+   * Run [`stop-watcher.ps1`](file:///C:/Users/kazir/Documents/Obsidian%20Vaults/Nihon/Novel/stop-watcher.ps1) to terminate the watcher.
+
+3. **Manual On-Demand Sync:**
+   * Double-click [`sync.bat`](file:///C:/Users/kazir/Documents/Obsidian%20Vaults/Nihon/Novel/sync.bat) anytime in Windows Explorer.
+   * Or run via PowerShell: `.\sync.ps1 -Message "Custom commit message"`
+   * Review recent activity in [`sync.log`](file:///C:/Users/kazir/Documents/Obsidian%20Vaults/Nihon/Novel/sync.log).
 
 ---
 
