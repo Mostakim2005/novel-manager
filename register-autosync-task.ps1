@@ -16,7 +16,6 @@ $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoi
 try {
     Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Settings $settings -Description "Auto-syncs Novel-Writing workspace with GitHub every 10 minutes silently" -Force | Out-Null
     Write-Host "[SUCCESS] Scheduled Task '$TaskName' registered successfully." -ForegroundColor Green
-    Write-Host "The workspace will auto-sync every 10 minutes in the background." -ForegroundColor Cyan
 } catch {
     Write-Host "[ERROR] Failed to register scheduled task: $($_.Exception.Message)" -ForegroundColor Red
 }

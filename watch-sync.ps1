@@ -1,16 +1,19 @@
 <#
 .SYNOPSIS
-    Real-time file system watcher and automatic debounced sync daemon.
+    Real-time background watcher and automatic debounced sync daemon for Novel-Writing.
 .DESCRIPTION
-    Watches the Novel workspace for file changes, debounces rapid edits (e.g., while typing in Obsidian),
+    Monitors the Novel workspace for file changes, debounces rapid edits (e.g., while writing in Obsidian),
     and automatically triggers sync.ps1 silently. Also runs a periodic remote pull every 15 minutes.
 .PARAMETER DebounceSeconds
     Seconds to wait after the last file edit before committing & pushing. Defaults to 60.
+.PARAMETER PollIntervalSeconds
+    Seconds between change-detection checks. Defaults to 5.
 #>
 
 [CmdletBinding()]
 param(
-    [int]$DebounceSeconds = 60
+    [int]$DebounceSeconds = 60,
+    [int]$PollIntervalSeconds = 5
 )
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Definition
@@ -27,75 +30,56 @@ function Write-DaemonLog([string]$msg) {
     } catch {}
 }
 
-Write-DaemonLog "Real-time auto-sync daemon started (Debounce: ${DebounceSeconds}s). Watching: $ScriptDir"
+Write-DaemonLog "=== Real-time auto-sync daemon started (PID: $PID, Debounce: ${DebounceSeconds}s) ==="
+Write-DaemonLog "Monitoring workspace: $ScriptDir"
 
-# Initialize FileSystemWatcher
-$watcher = New-Object System.IO.FileSystemWatcher
-$watcher.Path = $ScriptDir
-$watcher.IncludeSubdirectories = $true
-$watcher.EnableRaisingEvents = $true
-$watcher.NotifyFilter = [System.IO.NotifyFilters]'FileName, LastWrite, DirectoryName'
+$lastChangeTime = [DateTime]::MinValue
+$pendingSync = $false
+$lastPeriodicPull = [DateTime]::UtcNow
+$lastKnownStatus = ""
 
-# Ignore list pattern
-$ignoreRegex = "(\.git|sync\.log|\.obsidian[\\/]workspace|\.trash|\.tmp|\.swp)"
+while ($true) {
+    Start-Sleep -Seconds $PollIntervalSeconds
+    $now = [DateTime]::UtcNow
 
-$script:lastChangeTime = [DateTime]::MinValue
-$script:pendingSync = $false
-$script:lastPeriodicPull = [DateTime]::UtcNow
+    try {
+        $statusRaw = git status --porcelain
+        $status = if ($statusRaw) { ($statusRaw -join "`n").Trim() } else { "" }
+        $hasChanges = [bool]$status
 
-$action = {
-    param($source, $event)
-    $path = $event.FullPath
-    if ($path -match $using:ignoreRegex) { return }
-
-    $script:lastChangeTime = [DateTime]::UtcNow
-    $script:pendingSync = $true
-}
-
-$handlers = @(
-    Register-ObjectEvent $watcher "Changed" -Action $action
-    Register-ObjectEvent $watcher "Created" -Action $action
-    Register-ObjectEvent $watcher "Deleted" -Action $action
-    Register-ObjectEvent $watcher "Renamed" -Action $action
-)
-
-try {
-    while ($true) {
-        Start-Sleep -Seconds 5
-        $now = [DateTime]::UtcNow
-
-        # Check if debounced changes are ready to sync
-        if ($script:pendingSync) {
-            $elapsed = ($now - $script:lastChangeTime).TotalSeconds
-            if ($elapsed -ge $DebounceSeconds) {
-                $script:pendingSync = $false
-                Write-DaemonLog "Debounce window elapsed (${DebounceSeconds}s). Triggering auto-sync..."
-                try {
-                    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $SyncScript -Silent
-                } catch {
-                    Write-DaemonLog "[ERROR] Sync execution failed: $_"
+        if ($hasChanges) {
+            # Reset debounce timer if new changes appeared
+            if ($status -ne $lastKnownStatus) {
+                $lastKnownStatus = $status
+                $lastChangeTime = $now
+                if (-not $pendingSync) {
+                    Write-DaemonLog "Local edits detected. Debouncing for ${DebounceSeconds}s..."
+                    $pendingSync = $true
                 }
-                $script:lastPeriodicPull = [DateTime]::UtcNow
             }
-        }
-        else {
-            # Periodic background pull every 15 minutes if idle
-            if (($now - $script:lastPeriodicPull).TotalMinutes -ge 15) {
-                $script:lastPeriodicPull = [DateTime]::UtcNow
+
+            # Check if debounce window elapsed
+            if ($pendingSync -and (($now - $lastChangeTime).TotalSeconds -ge $DebounceSeconds)) {
+                Write-DaemonLog "Debounce window elapsed (${DebounceSeconds}s). Triggering auto-sync..."
+                $pendingSync = $false
+                $lastKnownStatus = ""
+
+                & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $SyncScript -Silent
+
+                $lastPeriodicPull = [DateTime]::UtcNow
+            }
+        } else {
+            $pendingSync = $false
+            $lastKnownStatus = ""
+
+            # Periodic pull every 15 minutes if idle
+            if (($now - $lastPeriodicPull).TotalMinutes -ge 15) {
+                $lastPeriodicPull = [DateTime]::UtcNow
                 Write-DaemonLog "Periodic 15-minute check: pulling remote updates..."
-                try {
-                    & git fetch origin main 2>&1 | Out-Null
-                    & git pull --rebase --autostash origin main 2>&1 | Out-Null
-                } catch {}
+                & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $SyncScript -Silent
             }
         }
+    } catch {
+        Write-DaemonLog "[ERROR] $($_.Exception.Message)"
     }
-}
-finally {
-    $watcher.EnableRaisingEvents = $false
-    $watcher.Dispose()
-    foreach ($h in $handlers) {
-        Unregister-Event -SourceIdentifier $h.Name -ErrorAction SilentlyContinue
-    }
-    Write-DaemonLog "Real-time auto-sync daemon stopped."
 }
