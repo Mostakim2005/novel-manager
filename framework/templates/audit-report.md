@@ -27,5 +27,5 @@
 - **New Continuity Questions for `plot.md`:** [Questions raised by this chapter]
 
 ## 5. Formatting & Link Check
-- **Obsidian Character & Pronoun Links (`[[name|Alias]]`, `[[name|he]]`):** [Pass / List missing or ambiguous links]
+- **Clean Formatting (No Wiki-Links in Prose):** [Pass / List any bracketed wiki-links found in prose]
 - **Heading & Filename Slug Sync:** [Pass / Fail]

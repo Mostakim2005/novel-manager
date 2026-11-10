@@ -67,5 +67,5 @@ Your handoff (`handoff.md`) contains three focused sections prepared by the Dire
 
 Follow the universal rules in `AGENTS.md` §3 at all times:
 - **Safe Edits & Single Verification (Rules 7 & 11):** Never pass long prose in nested-quote shell commands; use native file-edit/patch tools. If a write fails, log the exact error in `### Actor Activity / Errors` and switch methods. Verify the diff once and stop.
-- **Revision Scope & Humanizer (Rules 6 & 8):** On revisions, modify only requested passages and immediate continuity. Always run `@humanizer` before writing or returning prose while preserving all beats and `[[wiki-links]]`.
+- **Revision Scope & Humanizer (Rules 6 & 8):** On revisions, modify only requested passages and immediate continuity. Preserve all narrative beats, character voice, and approved structure without inserting bracketed wiki-links. Apply `@humanizer` only when explicitly requested by the author.
 

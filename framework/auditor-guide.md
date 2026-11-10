@@ -32,7 +32,7 @@ Evaluate the chapter across the following criteria in a single read-through:
    - **Information Firewall:** Ensure third-person limited POV is strictly preserved (no peering into other characters' thoughts) and that no character acts on unverified knowledge.
    - **Timeline & World Logic:** Check that travel times, resources, injuries, and geography align with `chapter-summaries.md`, `public-roster.md`, and `bible.md` (`## 3. Historical Grounding & Research Baselines`).
    - **Chekhov's Guns & Hooks:** Identify newly planted hooks, suspicious items, or forgotten setups to log in `plot.md`.
-   - **Links, Formatting & Naming (`AGENTS.md` §3 Rules 2–4):** Verify character/pronoun wiki links (`[[name|Alias]]`, `[[name|he]]`), heading/slug sync, and dictation-safe naming (flag any unapproved, respelled, or near-homophone proper noun).
+   - **Formatting & Naming (`AGENTS.md` §3 Rules 2–4):** Verify clean plain text without cumbersome wiki-links, heading/slug sync, and dictation-safe naming (flag any unapproved, respelled, or near-homophone proper noun).
 ---
 
 ## 3. Severity Tags for `audit-report.md`
