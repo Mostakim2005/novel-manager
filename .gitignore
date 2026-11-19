@@ -1,24 +1,8 @@
-# OS & system metadata
-Thumbs.db
-ehthumbs.db
-Desktop.ini
-$RECYCLE.BIN/
-.DS_Store
+﻿# The engine is tracked. Stories are not, except the read-only blueprint.
+story/*
+!story/example-story/
 
-# Temporary & swap files
-*.tmp
-*.bak
-*.swp
-*~
-*.log
-
-# Obsidian vault cache / workspace overrides (if opened as separate vault)
-.obsidian/workspace*.json
-.obsidian/cache/
-.trash/
-
-# Python / Node artifacts
+# Python bytecode from the prose lint utility
 __pycache__/
-*.py[cod]
-*$py.class
-node_modules/
+*.pyc
+
