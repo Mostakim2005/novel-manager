@@ -58,6 +58,16 @@ if (Test-Path $tierSrc) {
     Write-Host "  [OK] Model Tiers Registry deployed -> $tierDst" -ForegroundColor Green
 }
 
+# 5b. Portable Paths Config (eliminates hardcoded user paths in JS)
+$pathsDst = Join-Path $dataDir "novel-manager-paths.json"
+$pathsObj = @{
+    novel_manager_root = $nmRoot.Path
+    st_root = $StRoot
+    user = $User
+} | ConvertTo-Json -Depth 3
+$pathsObj | Set-Content -Path $pathsDst -Encoding UTF8
+Write-Host "  [OK] Portable paths config written -> $pathsDst" -ForegroundColor Green
+
 # 6. Global CLI Wrapper (st-cli.cmd)
 $localBin = Join-Path $env:USERPROFILE ".local\bin"
 New-Item -ItemType Directory -Force -Path $localBin | Out-Null
