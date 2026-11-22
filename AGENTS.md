@@ -32,9 +32,9 @@ Before writing any character's move or reaction, reason through four lenses:
 
 ## 4. Living World, Information Asymmetry & Off-Screen Clocks
 
-- **Public vs. Secret Separation:** Keep hidden truths from `secret-plots-and-offscreen-world.md` strictly out of narration and dialogue until the world naturally surfaces them.
+- **Public vs. Secret Separation:** Keep hidden truths from `secret-plots-and-offscreen-public-world-lore.md` strictly out of narration and dialogue until the world naturally surfaces them.
 - **Information Travels at Setting Speed:** Rumors arrive late, partial, or distorted. Stale or wrong information is a primary engine of political drama.
-- **Organic Off-Screen Clocks:** Track off-stage faction moves in `secret-plots-and-offscreen-world.md` as natural co-author prose (never rigid key-value triggers). Advance clocks post-scene via `Tick Off-Screen World` and apply only human-approved updates.
+- **Organic Off-Screen Clocks:** Track off-stage faction moves in `secret-plots-and-offscreen-public-world-lore.md` as natural co-author prose (never rigid key-value triggers). Advance clocks post-scene via `Tick Off-Screen World` and apply only human-approved updates.
 
 ## 5. Dynamic Model Tiers & Scoped Detours
 
@@ -64,7 +64,7 @@ story/<story-name>/
   session-status.md                      — Active phase, chapter tracker, story-specific term bans, next steps
   premise-and-tone.md                    — Premise, protagonist goals, POV scope, tone & realism anchors
   public-world-lore.md                   — Strictly public setting knowledge (zero hidden secrets)
-  secret-plots-and-offscreen-world.md    — Hidden truths, conspiracies & organic off-screen faction clocks
+  secret-plots-and-offscreen-public-world-lore.md    — Hidden truths, conspiracies & organic off-screen faction clocks
   current-state-snapshot.md              — Live present-moment snapshot: time/weather, positions, beliefs, rumors
   characters/                            — protagonist.md, one sheet per major character, minor-cast.md
   factions/                              — One sheet per major house, guild, court, or institution
@@ -72,6 +72,6 @@ story/<story-name>/
   summaries/                             — Locked chXX-summary.md and compressed arcXX-summary.md
 ```
 
-**Canon Hierarchy:** Finished chapters > `current-state-snapshot.md` > `characters/` & `factions/` > `secret-plots-and-offscreen-world.md`. Always flag contradictions.
+**Canon Hierarchy:** Finished chapters > `current-state-snapshot.md` > `characters/` & `factions/` > `secret-plots-and-offscreen-public-world-lore.md`. Always flag contradictions.
 
 **On-Demand Loading Rule:** Never pre-load `writing-guides/` or `reference-novels/` at session start. Load `writing-guides/` files only when triggered (`character-craft.md` for new major cast, `historical-realism.md` for political/economic stress tests, `scene-craft.md` during Phase B compile, `story-architecture.md` between arcs) and load `reference-novels/` only when explicitly requested.

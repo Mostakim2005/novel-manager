@@ -14,7 +14,7 @@ The human plays the primary protagonist and directs occasional secondary points 
 - [x] Phase D (Lock): sign-off, chapter summary, and arc compression every 5–6 chapters.
 - [x] Multi-POV support with one viewpoint character per scene.
 - [x] Read-only `story/example-story/` blueprint for new story setup.
-- [x] On-demand reference loading for `craft/` and `story-library/`.
+- [x] On-demand reference loading for `writing-guides/` and `reference-novels/`.
 - [x] `scripts/prose_lint.py` mechanical copy-edit utility (Python 3 standard library only).
 - [x] Story folders ignored by Git except the read-only blueprint.
 
@@ -22,7 +22,7 @@ The human plays the primary protagonist and directs occasional secondary points 
 > **1-Line Summary:** Candidate improvements deliberately left out of the current version.
 
 - Optional chapter-level word-count targets, set per story rather than hard-coded in the engine.
-- A helper for rebuilding `so-far.md` from locked chapters, always requiring human review before writing.
+- A helper for rebuilding `current-state-snapshot.md` from locked chapters, always requiring human review before writing.
 - Example packs for additional genres, added as files under `examples/` rather than as new rules.
 
 ## [TYPE: Non-Goals] | Aliases: scope, boundaries

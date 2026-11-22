@@ -1,6 +1,6 @@
 # World
 
-<!-- HARD RULE: Strictly public knowledge and setting physics. Zero hidden secrets, zero protagonist-only exceptions. If an ordinary resident or informed noble wouldn't know it, move it to backstage.md or a character portrait. -->
+<!-- HARD RULE: Strictly public knowledge and setting physics. Zero hidden secrets, zero protagonist-only exceptions. If an ordinary resident or informed noble wouldn't know it, move it to secret-plots-and-offscreen-public-world-lore.md or a character portrait. -->
 
 <!-- Geography, economy, and daily life -->
 [Describe the continent, region, or city in 1–2 plain paragraphs. What creates wealth? How do ordinary people survive? How fast do news, armies, and trade travel?]

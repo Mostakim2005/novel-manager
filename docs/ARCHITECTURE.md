@@ -6,7 +6,7 @@
 | Area | Role |
 |---|---|
 | `AGENTS.md` | Standing instruction set for the agent; Zero-Middleman and Four-Phase Collaboration Loop. |
-| `new-story.md` | Setup interview recipe for new story Showrunner bibles. |
+| `new-premise-and-tone.md` | Setup interview recipe for new story Showrunner bibles. |
 | `reader.md` | Prompt for the isolated Phase C Blind Reader audit chat. |
 | `writing-guides/` | On-demand craft references: `character-craft.md`, `scene-craft.md`, `story-architecture.md`, `historical-realism.md`. |
 | `prose-examples/` | Worked examples teaching voice, rhythm, and tone by demonstration. |
@@ -52,6 +52,6 @@ flowchart TD
 ## [TYPE: Extension-Recipes] | Aliases: how to extend, adding things
 > **1-Line Summary:** Extend stories under `story/<story-name>/` and model tiers via `model-tiers.json`.
 
-- **New story:** follow `new-story.md`; copy the layout from `story/example-story/` and never edit the blueprint.
+- **New story:** follow `new-premise-and-tone.md`; copy the layout from `story/example-story/` and never edit the blueprint.
 - **Model Tiers:** configure `workhorse`, `prose`, `nsfw`, or `librarian` in `sillytavern/config-templates/model-tiers.json` or swap live via `st-cli models tier set`.
 - **Deploy to SillyTavern:** run `.\sillytavern\sync-to-st.ps1 -StRoot "E:\SillyTavern"`.

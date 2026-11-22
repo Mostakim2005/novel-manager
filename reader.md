@@ -6,7 +6,7 @@ This file is for a second chat, separate from the one where the story is written
 2. Any locked **Chapter Summaries** (`story/<story-name>/summaries/chXX-summary.md`) written since the last Arc Summary.
 3. The **Current Chapter Draft** to be audited.
 
-Do not paste `secret-plots-and-offscreen-world.md`, character sheets, or author notes. The point is a reader who knows only what has appeared on the page.
+Do not paste `secret-plots-and-offscreen-public-world-lore.md`, character sheets, or author notes. The point is a reader who knows only what has appeared on the page.
 
 ---
 

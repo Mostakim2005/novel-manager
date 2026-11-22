@@ -6,7 +6,7 @@
 ```mermaid
 flowchart TD
     A["Human names the active story"] --> B{"Story folder exists?"}
-    B -->|No| C["Follow new-story.md interview"]
+    B -->|No| C["Follow new-premise-and-tone.md interview"]
     B -->|Yes| D["Phase A: Play short scenes"]
     C --> D
     D --> E["Phase B: Compile chapter and sync canon"]
@@ -43,13 +43,13 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    S["Session starts"] --> CORE["Read AGENTS.md, HANDOVER.md, story.md, so-far.md"]
+    S["Session starts"] --> CORE["Read AGENTS.md, session-status.md, premise-and-tone.md, current-state-snapshot.md"]
     CORE --> T{"What is happening now?"}
-    T -->|New main character| P["Load craft/people.md"]
-    T -->|New story or new arc| SH["Load craft/story-shape.md"]
-    T -->|Political or economic scheme| HI["Load craft/history.md"]
-    T -->|Compiling a chapter| SC["Load craft/scenes.md"]
-    T -->|Human asks for a book or pattern| LIB["Load one story-library/ file"]
+    T -->|New main character| P["Load writing-guides/character-craft.md"]
+    T -->|New story or new arc| SH["Load writing-guides/story-architecture.md"]
+    T -->|Political or economic scheme| HI["Load writing-guides/hipremise-and-tone.md"]
+    T -->|Compiling a chapter| SC["Load writing-guides/scene-craft.md"]
+    T -->|Human asks for a book or pattern| LIB["Load one reference-novels/ file"]
     P --> W["Write the scene"]
     SH --> W
     HI --> W
