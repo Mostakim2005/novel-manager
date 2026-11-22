@@ -1,8 +1,19 @@
 ﻿# The engine is tracked. Stories are not, except the read-only blueprint.
 story/*
 !story/example-story/
+!story/example-story/**
 
-# Python bytecode from the prose lint utility
-__pycache__/
+# Credentials & secrets
+**/*.env
+**/*secrets*
+**/*credentials*
+**/*api-key*
+
+# Python bytecode & cache
+**/__pycache__/
 *.pyc
+.pytest_cache/
+*.bak
 
+# Temporary & local logs
+*.log

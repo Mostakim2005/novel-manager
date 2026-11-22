@@ -1,37 +1,57 @@
 # Architecture
 
 ## [TYPE: System-Map] | Aliases: overview, map, stack
-> **1-Line Summary:** A flat Markdown workspace: engine rules at the root, reusable reference material in `craft/` and `examples/`, and all story-specific canon under `story/<story-name>/`.
-
-There is no build step, runtime, or dependency installation. The engine is a set of instructions a coding agent reads, plus one optional Python 3 utility. The repository tracks the engine only; `.gitignore` excludes every story folder except `story/example-story/`.
+> **1-Line Summary:** A unified writing engine and portable SillyTavern automation stack: craft guides, showrunner bibles, and `st-cli` tooling in one single Git repository.
 
 | Area | Role |
 |---|---|
-| `AGENTS.md` | Standing instruction set for the agent; the single most important file. |
-| `new-story.md`, `make-an-example.md` | Setup interview and recipe for new reference examples. |
-| `reader.md` | Prompt for the isolated Phase C audit chat. |
-| `craft/` | On-demand craft references: `people.md`, `scenes.md`, `story-shape.md`, `history.md`. |
-| `examples/` | Worked examples that teach rhythm and tone by demonstration. |
-| `story-library/` | Optional shelf of readings about published works; never auto-loaded. |
-| `scripts/prose_lint.py` | Post-draft mechanical cleanup flags; standard library only. |
-| `story/example-story/` | Read-only blueprint copied when a new story is created. |
+| `AGENTS.md` | Standing instruction set for the agent; Zero-Middleman and Four-Phase Collaboration Loop. |
+| `new-story.md` | Setup interview recipe for new story Showrunner bibles. |
+| `reader.md` | Prompt for the isolated Phase C Blind Reader audit chat. |
+| `writing-guides/` | On-demand craft references: `character-craft.md`, `scene-craft.md`, `story-architecture.md`, `historical-realism.md`. |
+| `prose-examples/` | Worked examples teaching voice, rhythm, and tone by demonstration. |
+| `reference-novels/` | Optional shelf of readings about published works; never auto-loaded. |
+| `scripts/prose_lint.py` | Post-draft mechanical formatting cleanup (quotes, dashes, banned terms). |
+| `story/example-story/` | Read-only Showrunner template blueprint (tracked in Git). |
+| `sillytavern/st-cli/` | CLI-Anything agent automation tool (`st-cli`) for headless SillyTavern control. |
+| `sillytavern/plugin/` | Native SillyTavern server plugin (`st-cli-bridge`) exposing REST endpoints. |
+| `sillytavern/extension/` | Frontend extensions (`st-cli-bridge`, `novel-manager-st`). |
+| `sillytavern/config-templates/` | `model-tiers.json` and gateway configuration templates. |
 
-## [TYPE: Subsystem-Mechanics] | Aliases: pipeline, phases
-> **1-Line Summary:** Work flows through four phases, with a human decision gate between drafting, auditing, and locking.
+## [TYPE: Subsystem-Mechanics] | Aliases: pipeline, phases, detour
+> **1-Line Summary:** Work flows through four phases with Scoped Detours in Phase A and a human decision gate before canon lock.
 
-Phase A produces short played scenes. Phase B compiles those beats into a chapter and rewrites the canon files to match. Phase C sends the draft plus locked summaries to a fresh Reader subagent, and the human decides which findings to apply. Phase D locks the chapter after sign-off and compresses older summaries into arc summaries.
+```mermaid
+flowchart TD
+  classDef human fill:#2e3440,stroke:#88c0d0,stroke-width:2px,color:#eceff4;
+  classDef narrator fill:#3b4252,stroke:#a3be8c,stroke-width:2px,color:#eceff4;
+  classDef detour fill:#4c566a,stroke:#ebcb8b,stroke-width:2px,color:#eceff4;
+  classDef compiler fill:#3b4252,stroke:#b48ead,stroke-width:2px,color:#eceff4;
+  classDef audit fill:#2e3440,stroke:#d08770,stroke-width:2px,color:#eceff4;
 
-The agent reasons through four lenses before writing any character: logical, psychological, historical precedent, and literary precedent. Off-stage clocks live in `backstage.md` as plain co-author notes, not rigid triggers.
+  Human["Human Play / Dictation"]:::human
+  Narrator["Scene Narrator (Workhorse)"]:::narrator
+  Detour["Scoped Detour (Prose Boost / NSFW)"]:::detour
+  Compile["Phase B: Chapter Compiler"]:::compiler
+  Audit["Phase C: Blind Reader Audit"]:::audit
+  Lock["Phase D: Canon Lock & Sync"]:::human
+
+  Human -->|Phase A Direct Turn| Narrator
+  Human -.->|Shift Mid-Chat (Last N Turns)| Detour
+  Detour -.->|Return Output to Chat| Human
+  Narrator -->|Export Played Beats| Compile
+  Compile -->|Draft chXX / chXX.5| Audit
+  Audit -->|Triage & Lint| Lock
+```
+
+- **Phase A (Play):** Zero middleman live roleplay in SillyTavern. Scoped Detours (`POST /novel/detour`) send only the last 6–8 turns to specialized models (`Sonnet 5.5` or `Groq 120B/70B`) without dumping full chat history.
+- **Phase B (Compile):** Compile beats into integer chapters (`ch01.md`) or companion `.5` interludes (`ch01.5-interlude-<name>.md`).
+- **Phase C (Audit):** Zero-context Blind Reader Audit (`reader.md` on isolated `X-Session-ID`) + `prose_lint.py`.
+- **Phase D (Lock & Sync):** Update `summaries/` and `session-status.md`, then run `st-cli novel sync <story>`.
 
 ## [TYPE: Extension-Recipes] | Aliases: how to extend, adding things
-> **1-Line Summary:** Extend by adding files, not by adding rules.
+> **1-Line Summary:** Extend stories under `story/<story-name>/` and model tiers via `model-tiers.json`.
 
 - **New story:** follow `new-story.md`; copy the layout from `story/example-story/` and never edit the blueprint.
-- **New reference example:** follow `make-an-example.md`; place the file under `examples/`.
-- **New banned term:** add it to the story's own banned list and pass it to the linter with `--banned`; do not hard-code it in the script.
-- **New craft guidance:** prefer updating an existing `craft/` file over creating a new global rule.
-
-## [TYPE: Tech-Rationale] | Aliases: why markdown, dependencies
-> **1-Line Summary:** Plain Markdown and a standard-library Python script keep the engine portable across agents, editors, and chat tools.
-
-No database, no framework, and no installed packages means any agent can read the whole engine as text. The linter is deliberately limited to mechanical formatting so creative attention stays on voice and subtext.
+- **Model Tiers:** configure `workhorse`, `prose`, `nsfw`, or `librarian` in `sillytavern/config-templates/model-tiers.json` or swap live via `st-cli models tier set`.
+- **Deploy to SillyTavern:** run `.\sillytavern\sync-to-st.ps1 -StRoot "E:\SillyTavern"`.

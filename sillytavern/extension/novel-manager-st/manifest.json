@@ -1,0 +1,8 @@
+{
+  "display_name": "Novel Manager & Scoped Detours",
+  "loading_order": 90,
+  "requires": [],
+  "optional": [],
+  "js": "index.js",
+  "css": "style.css"
+}

@@ -6,7 +6,7 @@ This file is for a second chat, separate from the one where the story is written
 2. Any locked **Chapter Summaries** (`story/<story-name>/summaries/chXX-summary.md`) written since the last Arc Summary.
 3. The **Current Chapter Draft** to be audited.
 
-Do not paste `backstage.md`, character sheets, or author notes. The point is a reader who knows only what has appeared on the page.
+Do not paste `secret-plots-and-offscreen-world.md`, character sheets, or author notes. The point is a reader who knows only what has appeared on the page.
 
 ---
 
@@ -24,4 +24,4 @@ Quote short phrases to point at what you mean. Do not summarize the chapter and 
 
 ---
 
-Bring the list back to the writing chat, go through it with the agent, fix what you agree with, and ignore what you do not. If the same complaint comes up in two chapters, add a line about it to the style notes in `story/<story-name>/story.md`.
+Bring the list back to the writing chat, go through it with the agent, fix what you agree with, and ignore what you do not. If the same complaint comes up in two chapters, add a line about it to the style notes in `story/<story-name>/premise-and-tone.md`.

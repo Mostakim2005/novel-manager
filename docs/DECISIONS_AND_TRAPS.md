@@ -1,35 +1,39 @@
 # Decisions and Traps
 
 ## [TYPE: Decision-Log] | Aliases: pivots, rationale
-> **1-Line Summary:** Only non-obvious architectural choices are recorded here; routine syntax fixes are not.
+> **1-Line Summary:** Non-obvious architectural choices for the unified `novel-manager` engine and SillyTavern automation stack.
 
-### [TYPE: Decision-Story-Engine-4] | Aliases: rewrite, v4
-> **1-Line Summary:** The old multi-agent framework was replaced by a single story-agnostic engine with a four-phase loop.
+### [TYPE: Decision-Unified-Repo] | Aliases: merge, single repo
+> **1-Line Summary:** Merged `st-cli` and SillyTavern automation assets directly into `novel-manager/sillytavern/`.
 
-The previous repository shipped a large framework with director, actor, auditor, watcher scripts, and dozens of flowchart documents. It was replaced with a smaller engine whose rules live in one `AGENTS.md`, because the weight of the framework was crowding out the actual writing. `[DECIDED BY: HUMAN]`
+Previously `st-cli` lived in a sibling repository. Merging them into a single repo under `novel-manager` eliminates dual-repo synchronization lag and keeps the writing engine and its execution harness unified. `[DECIDED BY: HUMAN]`
 
-### [TYPE: Decision-Example-Story-Blueprint] | Aliases: blueprint, read-only
-> **1-Line Summary:** `story/example-story/` is the only tracked story and is read-only.
+### [TYPE: Decision-Zero-Middleman] | Aliases: direct channel, no filter
+> **1-Line Summary:** Human speaks directly to Scene Narrator during Phase A without intermediate rewriters or filter agents.
 
-It acts as the template for every new story, so it must never drift into being a real story with live canon. `[DECIDED BY: HUMAN]`
+Inserting classification or censorship gates between voice dictation and the LLM ruins creative momentum. Background agents handle menial, structural, or post-scene work (lore search, clocks, compiling, audits) without touching the live dialogue channel. `[DECIDED BY: HUMAN]`
 
-### [TYPE: Decision-On-Demand-Loading] | Aliases: reference loading
-> **1-Line Summary:** `craft/` and `story-library/` are loaded only when their specific trigger occurs.
+### [TYPE: Decision-Scoped-Detours] | Aliases: token burn, selective routing
+> **1-Line Summary:** Detour Strip sends only the last 6–8 messages or selected range to specialized models (Sonnet 5.5 / Groq 120B).
 
-Loading all reference material at session start drowned out active story canon and made character voices feel generic. `[DECIDED BY: HUMAN]`
+Dumping 30+ turns and full World Info into heavy models exhausts context and credits. The Scoped Detour packet builds a lean slice with a compact scene snapshot and appends the reply directly back into the primary chat. `[DECIDED BY: HUMAN]`
 
-### [TYPE: Decision-Repo-Rename] | Aliases: novel manager, migration
-> **1-Line Summary:** The GitHub repository `novel-writing` was renamed to `novel-manager` and its files replaced with this engine.
+### [TYPE: Decision-No-Opus-5-5] | Aliases: model selection, tier config
+> **1-Line Summary:** Omit Opus 5.5 everywhere; use `claude-sonnet-5-5-medium` for Prose Boost and `gemini-3.8-flash-high` for Workhorse.
 
-The name now describes the tool rather than one activity. Git history was preserved and the old repository URL redirects. `[DECIDED BY: HUMAN]`
+Opus 5.5 burns quota excessively and is unnecessarily heavy for iterative roleplay. Sonnet 5.5 provides superior prose nuance with fast turnaround, while Gemini 3.8 Flash handles daily scene volume with large context headroom. `[DECIDED BY: HUMAN]`
+
+### [TYPE: Decision-Style-A-Unnumbered] | Aliases: naming convention, showrunner bible
+> **1-Line Summary:** Use unnumbered Style A filenames (`session-status.md`, `premise-and-tone.md`, etc.).
+
+Clear, semantic filenames are easier for speech-to-text dictation and avoid numeric prefix re-indexing when files are reorganized. `[DECIDED BY: HUMAN]`
 
 ## [TYPE: Engineering-Traps] | Aliases: landmines, gotchas
-> **1-Line Summary:** These are the mistakes that quietly corrupt a long-running story.
+> **1-Line Summary:** Hard-won lessons and traps in local Windows execution and SillyTavern automation.
 
-- **Head-hopping:** a scene must stay inside one POV character's eyes. Show other minds through posture and action.
-- **Summarizing a draft:** chapter summaries are written only after sign-off. Writing one early makes the chapter feel finished before it is.
-- **Appending instead of rewriting:** `so-far.md` is a live snapshot, not a timeline. Rewrite outdated paragraphs cleanly.
-- **Rigid off-screen triggers:** use co-author notes in `backstage.md`, not key-value tags that turn plans into rails.
-- **Pre-loading references:** never open all of `craft/` or `story-library/` at session start.
-- **Hard-coding story terms in the linter:** pass banned words as arguments so the engine stays story-agnostic.
-- **Editing the blueprint:** any change to `story/example-story/` propagates to every future story.
+- **PowerShell UTF-8 BOM Corruption:** PowerShell 5.1 `Set-Content -Encoding utf8` injects a 3-byte byte order mark (`\uFEFF`) that silently crashes `JSON.parse()` in Node.js. Always write JSON using Python or Node.js native `utf-8`.
+- **SillyTavern CSRF & Session Jars:** Direct HTTP POST requests to SillyTavern's `/api/` endpoints fail without the CSRF token cookie. The native plugin bridge (`st-cli-bridge`) bypasses this cleanly by executing in-process inside the server.
+- **Detached Process Lifecycle:** Do not run SillyTavern or `cliproxyapi` inside agent-tracked background tasks or short-lived shells, which terminate child processes on session exit. Launch them detached via `Win32_Process`.
+- **OAuth Callback Port Collisions:** Port 51121 is hardcoded in the Antigravity OAuth callback. Never spawn concurrent login listeners on the same port.
+- **Head-hopping:** A scene must stay inside one POV character's eyes. Show others' minds through posture and action.
+- **Editing the blueprint:** Any change to `story/example-story/` propagates to every future story; keep it read-only.

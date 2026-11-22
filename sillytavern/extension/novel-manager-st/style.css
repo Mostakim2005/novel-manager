@@ -1,0 +1,132 @@
+/* Novel Manager & Scoped Detours UI Styles */
+
+.nm-detour-strip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    background: rgba(20, 24, 33, 0.85);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    margin-bottom: 4px;
+    font-size: 0.82rem;
+    color: #e0e6ed;
+    z-index: 10;
+}
+
+.nm-detour-label {
+    font-weight: 600;
+    color: #88c0d0;
+    margin-right: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.nm-btn {
+    background: rgba(46, 52, 64, 0.9);
+    color: #d8dee9;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 4px;
+    padding: 3px 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-size: 0.78rem;
+    font-family: inherit;
+}
+
+.nm-btn:hover {
+    background: rgba(67, 76, 94, 0.95);
+    color: #eceff4;
+    border-color: rgba(136, 192, 208, 0.5);
+}
+
+.nm-btn.active {
+    background: #5e81ac;
+    color: #ffffff;
+    border-color: #81a1c1;
+    font-weight: 600;
+}
+
+.nm-btn-prose {
+    border-left: 3px solid #b48ead;
+}
+
+.nm-btn-nsfw {
+    border-left: 3px solid #ebcb8b;
+}
+
+.nm-btn-workhorse {
+    border-left: 3px solid #a3be8c;
+}
+
+.nm-select {
+    background: rgba(30, 34, 42, 0.9);
+    color: #d8dee9;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 0.76rem;
+}
+
+.nm-drawer-section {
+    padding: 12px;
+    background: rgba(25, 29, 38, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 6px;
+    margin-bottom: 12px;
+}
+
+.nm-drawer-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #88c0d0;
+    margin-bottom: 8px;
+}
+
+.nm-tier-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.nm-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 99999;
+}
+
+.nm-modal-content {
+    background: #1e222b;
+    border: 1px solid #4c566a;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 650px;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    color: #eceff4;
+}
+
+.nm-modal-body {
+    flex: 1;
+    overflow-y: auto;
+    margin: 12px 0;
+    padding: 10px;
+    background: #14171f;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 0.85rem;
+    white-space: pre-wrap;
+}

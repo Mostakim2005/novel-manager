@@ -1,0 +1,48 @@
+{
+  "gateways": {
+    "cliproxy": {
+      "base_url": "http://127.0.0.1:8317/v1",
+      "type": "openai-compatible"
+    },
+    "groq": {
+      "base_url": "https://api.groq.com/openai/v1",
+      "type": "groq",
+      "profile_prefix": "Groq-"
+    }
+  },
+  "tiers": {
+    "workhorse": {
+      "label": "Workhorse",
+      "profile": "Tier-Workhorse",
+      "gateway": "cliproxy",
+      "model": "gemini-3.8-flash-high",
+      "default_detour_messages": null,
+      "notes": "Default full-context daily driver; swappable to DeepSeek-V4.1-1017-Flash or newer models"
+    },
+    "prose": {
+      "label": "Prose Boost",
+      "profile": "Tier-Prose-Boost",
+      "gateway": "cliproxy",
+      "model": "claude-sonnet-5-5-medium",
+      "default_detour_messages": 6,
+      "notes": "Scoped selective use: pivotal dialogue, nuanced political confrontations, Phase B polish"
+    },
+    "nsfw": {
+      "label": "Explicit / NSFW",
+      "profile": "Groq-NSFW-120B",
+      "gateway": "groq",
+      "model": "openai/gpt-oss-120b",
+      "fallback_model": "llama-3.3-70b-versatile",
+      "default_detour_messages": 8,
+      "notes": "Scoped explicit scenes; expandable with additional uncensored endpoints"
+    },
+    "librarian": {
+      "label": "Background Helper",
+      "profile": "Tier-Librarian",
+      "gateway": "cliproxy",
+      "model": "gemini-3.8-flash-high",
+      "default_detour_messages": null,
+      "notes": "Powers WorldInfo-Recommender (WREC), Off-Screen Clock ticks, and Blind Reader audits"
+    }
+  }
+}
