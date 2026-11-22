@@ -1,0 +1,167 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Prepare CI log directory
+        run: mkdir -p .ci-logs
+
+      - name: 1. Node.js Syntax Verification
+        run: |
+          set -o pipefail
+          node --check sillytavern/plugin/st-cli-bridge/index.mjs 2>&1 | tee .ci-logs/01-node-syntax.log
+          node --check sillytavern/plugin/st-cli-bridge/lib/config.mjs 2>&1 | tee -a .ci-logs/01-node-syntax.log
+          node --check sillytavern/plugin/st-cli-bridge/lib/llm.mjs 2>&1 | tee -a .ci-logs/01-node-syntax.log
+          node --check sillytavern/plugin/st-cli-bridge/routes/bridge.mjs 2>&1 | tee -a .ci-logs/01-node-syntax.log
+          node --check sillytavern/plugin/st-cli-bridge/routes/novel.mjs 2>&1 | tee -a .ci-logs/01-node-syntax.log
+          node --check sillytavern/extension/novel-manager-st/index.js 2>&1 | tee -a .ci-logs/01-node-syntax.log
+          node --check sillytavern/extension/st-cli-bridge/index.js 2>&1 | tee -a .ci-logs/01-node-syntax.log
+          echo "All Node.js modules syntax verified successfully." 2>&1 | tee -a .ci-logs/01-node-syntax.log
+
+      - name: 2. Unit Tests
+        run: |
+          set -o pipefail
+          python -m unittest discover -s sillytavern/st-cli/tests -v 2>&1 | tee .ci-logs/02-unit-tests.log
+
+      - name: 3. Structure & Doc Parity Checks
+        run: |
+          set -o pipefail
+          test -f docs/PRODUCT.md || { echo "Missing docs/PRODUCT.md"; exit 1; }
+          test -f docs/ARCHITECTURE.md || { echo "Missing docs/ARCHITECTURE.md"; exit 1; }
+          test -f docs/DECISIONS_AND_TRAPS.md || { echo "Missing docs/DECISIONS_AND_TRAPS.md"; exit 1; }
+          echo "Core documentation suite verified." 2>&1 | tee .ci-logs/03-structure-docs.log
+
+      - name: Generate patch-ready CI failure report
+        if: failure()
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import datetime
+          import os
+          import pathlib
+          import re
+          import subprocess
+
+          repo_slug = os.environ.get("GITHUB_REPOSITORY", "unknown/repo").split("/")[-1]
+          repo_title = " ".join(w.capitalize() for w in re.split(r"[-_]+", repo_slug) if w) or repo_slug
+          report_dir = pathlib.Path(".ci-report")
+          report_dir.mkdir(exist_ok=True)
+          report_name = f"{repo_title} - CI Failure Report.md"
+          report_path = report_dir / report_name
+
+          def run_cmd(cmd):
+              proc = subprocess.run(cmd, capture_output=True, text=True)
+              return proc.stdout.strip()
+
+          branch = os.environ.get("GITHUB_REF_NAME", "unknown")
+          sha = os.environ.get("GITHUB_SHA", "unknown")
+          short_sha = sha[:8]
+          run_url = f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{os.environ.get('GITHUB_REPOSITORY', '')}/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}"
+          timestamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+
+          commit_msg = run_cmd(["git", "log", "-1", "--pretty=%s"])
+          diff_stat = run_cmd(["git", "show", "--stat", "--no-color", "--format=", "HEAD"])
+          diff_patch = run_cmd(["git", "show", "--no-color", "--format=", "HEAD"])
+          if len(diff_patch) > 12000:
+              diff_patch = diff_patch[:12000] + "\n... [diff truncated for size; inspect full commit in repo] ..."
+
+          log_dir = pathlib.Path(".ci-logs")
+          log_files = sorted(log_dir.glob("*.log")) if log_dir.is_dir() else []
+          last_log_name = log_files[-1].name if log_files else "none"
+
+          sections = [
+              f"# {repo_title} - CI Failure Report",
+              "",
+              "## Metadata",
+              "| Field | Value |",
+              "| :--- | :--- |",
+              f"| **Repository** | `{os.environ.get('GITHUB_REPOSITORY', '')}` (`{repo_title}`) |",
+              f"| **Branch / Ref** | `{branch}` |",
+              f"| **Commit** | `{short_sha}` (`{sha}`) — {commit_msg} |",
+              f"| **Job** | `{os.environ.get('GITHUB_JOB', 'verify')}` |",
+              f"| **Last Executed Stage Log** | `{last_log_name}` |",
+              f"| **Workflow Run** | {run_url} |",
+              f"| **Generated** | {timestamp} |",
+              "",
+              "## Triggering Commit Summary (`git show --stat`)",
+              "```text",
+              diff_stat or "(no diff stat available)",
+              "```",
+              "",
+              "## Stage Logs (Most Recent Last)",
+          ]
+
+          if not log_files:
+              sections.append("_No stage logs were captured before failure. Check the workflow run URL above._")
+          else:
+              for lf in log_files:
+                  content = lf.read_text(encoding="utf-8", errors="replace").strip()
+                  if len(content) > 8000:
+                      content = "... [earlier output truncated] ...\n" + content[-8000:]
+                  sections.extend([
+                      f"### `{lf.name}`",
+                      "```text",
+                      content or "(empty)",
+                      "```",
+                      "",
+                  ])
+
+          sections.extend([
+              "## Triggering Commit Diff Excerpt",
+              "```diff",
+              diff_patch or "(no diff available)",
+              "```",
+              "",
+              "## Git-Patch Handoff Checklist",
+              "- Identify exact failing file paths and symbols (`path/to/file.ext :: symbolName`) from the failing stage log above.",
+              "- Verify root cause against the triggering commit diff and current repository files.",
+              "- Generate minimal, verified `.patch` file(s) (`git apply --check`) targeting the exact failing symbols.",
+          ])
+
+          report_text = "\n".join(sections) + "\n"
+          report_path.write_text(report_text, encoding="utf-8")
+
+          summary_file = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_file:
+              with open(summary_file, "a", encoding="utf-8") as fh:
+                  fh.write(report_text)
+
+          print(f"Generated CI failure report: {report_path}")
+          PY
+
+      - name: Upload patch-ready CI failure report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-failure-report
+          path: .ci-report/*.md
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14

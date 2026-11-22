@@ -28,10 +28,16 @@ Opus 5.5 burns quota excessively and is unnecessarily heavy for iterative rolepl
 
 Clear, semantic filenames are easier for speech-to-text dictation and avoid numeric prefix re-indexing when files are reorganized. `[DECIDED BY: HUMAN]`
 
+### [TYPE: Decision-Modular-Bridge-CSRF] | Aliases: audit patches, st-cli-bridge refactor
+> **1-Line Summary:** Modularize st-cli-bridge routes and enforce CSRF cookie-jar in st-cli client.
+
+Separating server plugin into modular route handlers (`routes/bridge.mjs`, `routes/novel.mjs`, `lib/llm.mjs`, `lib/config.mjs`) ensures cleaner path guards and isolation, while st-cli's `STHttpClient` manages session cookies and CSRF tokens automatically for direct API interaction. `[DECIDED BY: AGENT]`
+
 ## [TYPE: Engineering-Traps] | Aliases: landmines, gotchas
 > **1-Line Summary:** Hard-won lessons and traps in local Windows execution and SillyTavern automation.
 
 - **PowerShell UTF-8 BOM Corruption:** PowerShell 5.1 `Set-Content -Encoding utf8` injects a 3-byte byte order mark (`\uFEFF`) that silently crashes `JSON.parse()` in Node.js. Always write JSON using Python or Node.js native `utf-8`.
+- **Git Patch Line Ending Mismatch on Windows:** Patches generated with LF line endings will fail `git apply` on Windows if CRLF conversion is enabled. Always use `git am --whitespace=fix` or `git apply --ignore-whitespace` when applying cross-platform patch sets.
 - **SillyTavern CSRF & Session Jars:** Direct HTTP POST requests to SillyTavern's `/api/` endpoints fail without the CSRF token cookie. The native plugin bridge (`st-cli-bridge`) bypasses this cleanly by executing in-process inside the server.
 - **Detached Process Lifecycle:** Do not run SillyTavern or `cliproxyapi` inside agent-tracked background tasks or short-lived shells, which terminate child processes on session exit. Launch them detached via `Win32_Process`.
 - **OAuth Callback Port Collisions:** Port 51121 is hardcoded in the Antigravity OAuth callback. Never spawn concurrent login listeners on the same port.
