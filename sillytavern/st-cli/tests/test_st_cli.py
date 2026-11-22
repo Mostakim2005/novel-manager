@@ -99,7 +99,7 @@ class TestSTCli(unittest.TestCase):
         new_preset = os.path.join(self.test_dir, "NewPreset.json")
         with open(new_preset, "w", encoding="utf-8") as f:
             f.write('{"temperature": 1.0}')
-        
+
         up = upsert_preset(new_preset, st_root=self.test_dir, user="test-user")
         self.assertTrue(os.path.isfile(up))
         presets = list_presets(st_root=self.test_dir, user="test-user")
@@ -134,6 +134,38 @@ class TestSTCli(unittest.TestCase):
         )
         self.assertEqual(updated["model"], "claude-sonnet-5-5-medium")
         self.assertEqual(updated["default_detour_messages"], 7)
+
+    def test_novel_sync_includes_premise_backstage_and_locks(self):
+        from st_cli import novel_sync
+        res = novel_sync.sync_story("example-story", st_root=self.test_dir, user="test-user")
+        self.assertTrue(res["success"])
+        self.assertEqual(res["locked_world"], "example-story-canon")
+
+        with open(res["character_card"], "r", encoding="utf-8") as f:
+            card = json.load(f)
+        self.assertEqual(card["spec"], "chara_card_v2")
+        self.assertEqual(card["data"]["extensions"]["world"], "example-story-canon")
+        self.assertIn("Premise", card["description"])
+
+        with open(res["lorebook"], "r", encoding="utf-8") as f:
+            lore = json.load(f)
+        comments = [e["comment"] for e in lore["entries"].values()]
+        self.assertIn("Secret Plots & Off-Screen World", comments)
+        self.assertIn("Public World Lore", comments)
+        self.assertTrue(os.path.isfile(res["guides_lorebook"]))
+
+        with open(self.settings_path, "r", encoding="utf-8") as f:
+            s = json.load(f)
+        self.assertEqual(
+            s["extension_settings"]["SillyTavern-WorldInfoLocks"]["characterLocks"]["example-story"],
+            ["example-story-canon"],
+        )
+
+    def test_csrf_client_initialization(self):
+        from st_cli.csrf import STHttpClient
+        client = STHttpClient("http://127.0.0.1:8000/")
+        self.assertEqual(client.base_url, "http://127.0.0.1:8000")
+        self.assertIsNone(client._csrf_token)
 
 if __name__ == "__main__":
     unittest.main()
