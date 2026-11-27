@@ -1,5 +1,6 @@
 {
     "chat_completion_source": "nanogpt",
+    "function_calling": true,
     "temperature": 0.85,
     "frequency_penalty": 0.1,
     "presence_penalty": 0.1,

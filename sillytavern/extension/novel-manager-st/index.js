@@ -1,5 +1,5 @@
 import { eventSource, event_types, getRequestHeaders } from '../../../../script.js';
-import { getContext } from '../../../chat.js';
+import { getContext } from '../../../extensions.js';
 import { executeSlashCommandsWithOptions } from '../../../slash-commands.js';
 
 let currentWindowSize = 6;

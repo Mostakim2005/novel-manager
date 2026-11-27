@@ -1,7 +1,62 @@
 import { eventSource, event_types, getRequestHeaders } from '../../../../script.js';
 import { executeSlashCommandsWithOptions } from '../../../slash-commands.js';
+import { ToolManager } from '../../../tool-calling.js';
 
 let lastDraftImageDataUrl = '';
+let toolsRegistered = false;
+
+function registerAutonomousWebTools() {
+    if (toolsRegistered || !ToolManager?.registerFunctionTool) return;
+    toolsRegistered = true;
+
+    ToolManager.registerFunctionTool({
+        name: 'web_search_free',
+        displayName: 'Free Web Search (Python)',
+        description: 'Search the web via local Python DuckDuckGo bridge (free, zero API cost) to look up character lore, anime/manga/novel facts, settings, or references.',
+        parameters: {
+            type: 'object',
+            properties: {
+                query: { type: 'string', description: 'Search query to look up.' }
+            },
+            required: ['query']
+        },
+        action: async ({ query }) => {
+            const res = await fetch('/api/plugins/st-cli-bridge/media/web-lookup', {
+                method: 'POST',
+                headers: apiHeaders(true),
+                body: JSON.stringify({ query: String(query || '') })
+            });
+            const data = await res.json();
+            return JSON.stringify(data.results || data);
+        },
+        formatMessage: ({ query }) => `Searching web locally for: ${query}`,
+        shouldRegister: () => true
+    });
+
+    ToolManager.registerFunctionTool({
+        name: 'scrape_webpage_free',
+        displayName: 'Free Webpage Scraper (Python)',
+        description: 'Fetch and extract clean text from a specific https:// webpage URL using the local Python bridge (free, zero API cost).',
+        parameters: {
+            type: 'object',
+            properties: {
+                url: { type: 'string', description: 'The full https:// URL to scrape.' }
+            },
+            required: ['url']
+        },
+        action: async ({ url }) => {
+            const res = await fetch('/api/plugins/st-cli-bridge/media/web-lookup', {
+                method: 'POST',
+                headers: apiHeaders(true),
+                body: JSON.stringify({ url: String(url || '') })
+            });
+            const data = await res.json();
+            return JSON.stringify({ title: data.title, content: data.content });
+        },
+        formatMessage: ({ url }) => `Reading webpage locally: ${url}`,
+        shouldRegister: () => true
+    });
+}
 
 function applyUiMode(mode) {
     const isBasic = mode !== 'advanced';
@@ -222,6 +277,7 @@ function initStudioDrawer() {
 }
 
 function mountAll() {
+    registerAutonomousWebTools();
     injectPromptStrip();
     initStudioDrawer();
 }

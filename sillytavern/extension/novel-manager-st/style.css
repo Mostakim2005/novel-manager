@@ -119,11 +119,10 @@
     color: #eceff4;
 }
 
-/* Basic Mode: Hide advanced SillyTavern clutter drawers cleanly */
+/* Basic Mode: Hide advanced SillyTavern clutter drawers cleanly (keep World Info visible) */
 body.nm-basic-mode #ai-config-button,
 body.nm-basic-mode #advanced-formatting-button,
-body.nm-basic-mode #backgrounds-button,
-body.nm-basic-mode #WI-SP-button {
+body.nm-basic-mode #backgrounds-button {
     display: none !important;
 }
 
