@@ -113,30 +113,44 @@ function injectChatbarStrip() {
     const strip = document.createElement('div');
     strip.className = 'nm-detour-strip';
     strip.innerHTML = `
-        <span class="nm-detour-label">SFW Co-Author:</span>
-        <button type="button" class="nm-btn nm-btn-workhorse active" id="nm-btn-hydrogen" title="Switch to Hydrogen - Medium">Hydrogen Med</button>
-        <button type="button" class="nm-btn" id="nm-btn-neon" title="Switch to Neon - Medium">Neon Med</button>
-        <button type="button" class="nm-btn" id="nm-btn-sonnet" title="Switch to Sonnet 5.5 - Medium">Sonnet Med</button>
-        <button type="button" class="nm-btn nm-btn-prose" id="nm-btn-handover" title="Pack lean handover to copy into your isolated NSFW account">Pack Handover &rarr; NSFW</button>
-        <button type="button" class="nm-btn" id="nm-btn-return" title="Paste SFW summary returned from NSFW account">Paste SFW Return</button>
-        <button type="button" class="nm-btn" id="nm-btn-ui-mode" title="Toggle Basic (clean) vs Advanced (all ST drawers)">Mode: Basic</button>
-        <span style="margin-left: auto; display: flex; align-items: center; gap: 4px;">
-            <label for="nm-window-select" style="font-size: 0.74rem; color: #88c0d0;">Window:</label>
-            <select class="nm-select" id="nm-window-select">
-                <option value="6" selected>Last 6 turns</option>
-                <option value="8">Last 8 turns</option>
-                <option value="12">Last 12 turns</option>
-            </select>
-        </span>
+        <div class="nm-strip-row">
+            <span class="nm-detour-label">SFW Models:</span>
+            <button type="button" class="nm-btn nm-btn-workhorse active" id="nm-btn-hydrogen" title="Default co-author driver: Gemini 4 Hydrogen with Medium reasoning effort (via free local CLIProxy)">Hydrogen Med</button>
+            <button type="button" class="nm-btn" id="nm-btn-neon" title="Faster everyday scene driver: Gemini 4 Neon with Medium reasoning effort (via free local CLIProxy)">Neon Med</button>
+            <button type="button" class="nm-btn" id="nm-btn-sonnet" title="Sharp character dialogue & prose polish: Claude Sonnet 5.5 Medium (via free local CLIProxy)">Sonnet Med</button>
+            <button type="button" class="nm-btn" id="nm-btn-opus" title="Heavy plotting & nuanced scenes: Claude Opus 5.5 Medium (via free local CLIProxy)">Opus Med</button>
+        </div>
+        <div class="nm-strip-row">
+            <span class="nm-detour-label">Workflow:</span>
+            <button type="button" class="nm-btn nm-btn-prose" id="nm-btn-handover" title="Uses background helper to pack the last N turns + live snapshot into a ~450-word brief you can copy into your NSFW account">Pack Handover &rarr; NSFW</button>
+            <button type="button" class="nm-btn" id="nm-btn-return" title="Paste the non-explicit SFW emotional/canon summary from your NSFW account to continue the story cleanly">Paste SFW Return</button>
+            <button type="button" class="nm-btn" id="nm-btn-ui-mode" title="Basic hides extra SillyTavern sliders/drawers; Advanced shows everything">Mode: Basic</button>
+            <span style="margin-left: auto; display: flex; align-items: center; gap: 4px;">
+                <label for="nm-window-select" style="font-size: 0.74rem; color: #88c0d0;" title="How many recent chat turns are included when packing a Handover">Window:</label>
+                <select class="nm-select" id="nm-window-select" title="Number of recent turns packed into a Handover">
+                    <option value="6" selected>Last 6 turns</option>
+                    <option value="8">Last 8 turns</option>
+                    <option value="12">Last 12 turns</option>
+                </select>
+            </span>
+        </div>
     `;
     form.insertBefore(strip, form.firstChild);
+
+    const modelBtns = ['nm-btn-hydrogen', 'nm-btn-neon', 'nm-btn-sonnet', 'nm-btn-opus'];
+    const activateModelBtn = (id, profileName) => {
+        modelBtns.forEach(b => document.getElementById(b)?.classList.remove('active'));
+        document.getElementById(id)?.classList.add('active');
+        executeSlashCommandsWithOptions(`/profile ${profileName}`);
+    };
 
     strip.querySelector('#nm-window-select').addEventListener('change', (e) => {
         currentWindowSize = parseInt(e.target.value, 10) || 6;
     });
-    strip.querySelector('#nm-btn-hydrogen').addEventListener('click', () => executeSlashCommandsWithOptions('/profile Hydrogen - Medium'));
-    strip.querySelector('#nm-btn-neon').addEventListener('click', () => executeSlashCommandsWithOptions('/profile Neon - Medium'));
-    strip.querySelector('#nm-btn-sonnet').addEventListener('click', () => executeSlashCommandsWithOptions('/profile Sonnet 5.5 - Medium'));
+    strip.querySelector('#nm-btn-hydrogen').addEventListener('click', () => activateModelBtn('nm-btn-hydrogen', 'Hydrogen - Medium'));
+    strip.querySelector('#nm-btn-neon').addEventListener('click', () => activateModelBtn('nm-btn-neon', 'Neon - Medium'));
+    strip.querySelector('#nm-btn-sonnet').addEventListener('click', () => activateModelBtn('nm-btn-sonnet', 'Sonnet 5.5 - Medium'));
+    strip.querySelector('#nm-btn-opus').addEventListener('click', () => activateModelBtn('nm-btn-opus', 'Opus 5.5 - Medium'));
     strip.querySelector('#nm-btn-handover').addEventListener('click', packHandoverForNsfwAccount);
     strip.querySelector('#nm-btn-return').addEventListener('click', pasteSfwReturnDelta);
     strip.querySelector('#nm-btn-ui-mode').addEventListener('click', () => {

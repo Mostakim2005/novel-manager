@@ -2,10 +2,10 @@
 
 .nm-detour-strip {
     display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 8px;
-    background: rgba(20, 24, 33, 0.85);
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 8px;
+    background: rgba(20, 24, 33, 0.9);
     backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 6px;
@@ -13,6 +13,16 @@
     font-size: 0.82rem;
     color: #e0e6ed;
     z-index: 10;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.nm-strip-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
 }
 
 .nm-detour-label {

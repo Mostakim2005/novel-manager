@@ -1,15 +1,23 @@
 .ngm-strip {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 8px;
-    background: rgba(24, 24, 34, 0.88);
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 8px;
+    background: rgba(24, 24, 34, 0.9);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 6px;
     margin-bottom: 4px;
     font-size: 0.78rem;
     color: #eceff4;
+    width: 100%;
+    box-sizing: border-box;
+}
+.ngm-strip-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
 }
 .ngm-btn {
     background: rgba(46, 52, 64, 0.92);

@@ -80,13 +80,18 @@ function injectPromptStrip() {
     const strip = document.createElement('div');
     strip.className = 'ngm-strip';
     strip.innerHTML = `
-        <strong style="color:#ebcb8b;">NSFW Workflow:</strong>
-        <button type="button" class="ngm-btn" id="ngm-btn-handover-in" title="Paste handover from SFW Co-Author or internet story">Start From Handover</button>
-        <button type="button" class="ngm-btn" id="ngm-btn-sfw-out" title="Ask NSFW model for a non-explicit SFW summary to paste back into SFW Co-Author">SFW Return Summary</button>
-        <button type="button" class="ngm-btn" id="ngm-btn-img-prompt" title="Ask NSFW model to write an image generation prompt from the current scene">Scene &rarr; Image Prompt</button>
-        <button type="button" class="ngm-btn" id="ngm-btn-vid-prompt" title="Ask NSFW model to write a short motion prompt for image-to-video">Scene &rarr; Video Prompt</button>
-        <button type="button" class="ngm-btn" id="ngm-btn-web-lookup" title="Free local DuckDuckGo search or URL scrape into chat input (zero paid search API)">Free Web Lookup</button>
-        <button type="button" class="ngm-btn" id="ngm-btn-ui-mode" title="Toggle Basic (clean) vs Advanced (all ST drawers)">Mode: Basic</button>
+        <div class="ngm-strip-row">
+            <strong style="color:#ebcb8b;">NSFW Handover:</strong>
+            <button type="button" class="ngm-btn" id="ngm-btn-handover-in" title="Paste a Handover Packet from your SFW Co-Author account or paste an internet story/premise">Start From Handover</button>
+            <button type="button" class="ngm-btn" id="ngm-btn-sfw-out" title="Ask the NSFW model to write a clean, non-explicit SFW summary you can paste back into SFW Co-Author">SFW Return Summary</button>
+            <button type="button" class="ngm-btn" id="ngm-btn-ui-mode" style="margin-left:auto;" title="Basic hides extra SillyTavern drawers; Advanced shows everything">Mode: Basic</button>
+        </div>
+        <div class="ngm-strip-row">
+            <strong style="color:#88c0d0;">Media & Web:</strong>
+            <button type="button" class="ngm-btn" id="ngm-btn-img-prompt" title="Ask the NSFW model to write a detailed image prompt + negative prompt from the current scene">Scene &rarr; Image Prompt</button>
+            <button type="button" class="ngm-btn" id="ngm-btn-vid-prompt" title="Ask the NSFW model to write a 5-second motion prompt for video generation">Scene &rarr; Video Prompt</button>
+            <button type="button" class="ngm-btn" id="ngm-btn-web-lookup" title="Run a free local DuckDuckGo search or scrape a URL manually (the LLM also has autonomous search/scrape tools!)">Free Web Lookup</button>
+        </div>
     `;
     form.insertBefore(strip, form.firstChild);
 
