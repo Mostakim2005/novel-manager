@@ -49,7 +49,7 @@ export function defaultTiers() {
             groq: { base_url: 'https://api.groq.com/openai/v1', type: 'groq', profile_prefix: 'Groq-' }
         },
         tiers: {
-            workhorse: { label: 'SFW Story (Neon High)', profile: 'Neon - High', gateway: 'cliproxy', model: 'gemini-4-neon-xhigh', default_detour_messages: null },
+            workhorse: { label: 'SFW Story (Hydrogen Med)', profile: 'Hydrogen - Medium', gateway: 'cliproxy', model: 'gemini-4-hydrogen-xhigh', default_detour_messages: null },
             prose: { label: 'SFW Prose (Sonnet 5.5 Med)', profile: 'Sonnet 5.5 - Medium', gateway: 'cliproxy', model: 'claude-sonnet-5-5-high', default_detour_messages: 6 },
             nsfw: { label: 'NSFW Account Default (DeepSeek Heretic)', profile: 'NSFW - 2. Reliable Budget (DeepSeek V4.1 Heretic)', gateway: 'nanogpt', model: 'pqhaz/DeepSeek-V4.1-Flash-1017-heretic', image_draft_model: 'nsfw-gen-illustrious', image_upgrade_model: 'qwen-edit-uncensored', video_draft_model: 'wavespeed-ai/ltx-2.3-spicy/image-to-video', video_long_model: 'alibaba/wan-2.7/image-to-video-spicy', default_detour_messages: 8 },
             librarian: { label: 'Background Helper (Neon)', profile: 'Neon - Medium', gateway: 'cliproxy', model: 'gemini-4-neon-xhigh', default_detour_messages: null }

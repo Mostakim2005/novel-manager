@@ -12,12 +12,12 @@
   },
   "tiers": {
     "workhorse": {
-      "label": "SFW Story (Neon High)",
-      "profile": "Neon - High",
+      "label": "SFW Story (Hydrogen Med)",
+      "profile": "Hydrogen - Medium",
       "gateway": "cliproxy",
-      "model": "gemini-4-neon-xhigh",
+      "model": "gemini-4-hydrogen-xhigh",
       "default_detour_messages": null,
-      "notes": "Default daily SFW co-author driver (CLIProxy Gemini 4 Neon)"
+      "notes": "Default daily SFW co-author driver (CLIProxy Gemini 4 Hydrogen, Medium effort)"
     },
     "prose": {
       "label": "SFW Prose (Sonnet 5.5 Med)",

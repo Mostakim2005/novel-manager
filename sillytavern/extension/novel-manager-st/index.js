@@ -103,7 +103,8 @@ function injectChatbarStrip() {
     strip.className = 'nm-detour-strip';
     strip.innerHTML = `
         <span class="nm-detour-label">SFW Co-Author:</span>
-        <button type="button" class="nm-btn nm-btn-workhorse active" id="nm-btn-neon" title="Switch to Neon - High">Neon High</button>
+        <button type="button" class="nm-btn nm-btn-workhorse active" id="nm-btn-hydrogen" title="Switch to Hydrogen - Medium">Hydrogen Med</button>
+        <button type="button" class="nm-btn" id="nm-btn-neon" title="Switch to Neon - Medium">Neon Med</button>
         <button type="button" class="nm-btn" id="nm-btn-sonnet" title="Switch to Sonnet 5.5 - Medium">Sonnet Med</button>
         <button type="button" class="nm-btn nm-btn-prose" id="nm-btn-handover" title="Pack lean handover to copy into your isolated NSFW account">Pack Handover &rarr; NSFW</button>
         <button type="button" class="nm-btn" id="nm-btn-return" title="Paste SFW summary returned from NSFW account">Paste SFW Return</button>
@@ -121,7 +122,8 @@ function injectChatbarStrip() {
     strip.querySelector('#nm-window-select').addEventListener('change', (e) => {
         currentWindowSize = parseInt(e.target.value, 10) || 6;
     });
-    strip.querySelector('#nm-btn-neon').addEventListener('click', () => executeSlashCommandsWithOptions('/profile Neon - High'));
+    strip.querySelector('#nm-btn-hydrogen').addEventListener('click', () => executeSlashCommandsWithOptions('/profile Hydrogen - Medium'));
+    strip.querySelector('#nm-btn-neon').addEventListener('click', () => executeSlashCommandsWithOptions('/profile Neon - Medium'));
     strip.querySelector('#nm-btn-sonnet').addEventListener('click', () => executeSlashCommandsWithOptions('/profile Sonnet 5.5 - Medium'));
     strip.querySelector('#nm-btn-handover').addEventListener('click', packHandoverForNsfwAccount);
     strip.querySelector('#nm-btn-return').addEventListener('click', pasteSfwReturnDelta);

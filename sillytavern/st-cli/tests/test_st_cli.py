@@ -162,7 +162,7 @@ class TestSTCli(unittest.TestCase):
         )
         self.assertEqual(
             s["extension_settings"]["SillyTavern-CharacterLocks"]["characterLocks"]["example-story"]["connectionProfile"],
-            "Neon - High",
+            "Hydrogen - Medium",
         )
         self.assertIsNone(res["nsfw_character_card"])
 

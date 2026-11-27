@@ -243,7 +243,7 @@ def sync_story(story_name: str, st_root: str = DEFAULT_ST_ROOT, user: str = DEFA
         with open(guides_file, "w", encoding="utf-8") as f:
             json.dump({"entries": guide_entries}, f, indent=4, ensure_ascii=False)
 
-    # 3. Lock SFW card -> Neon - High + <story>-canon
+    # 3. Lock SFW card -> Hydrogen - Medium + <story>-canon
     settings_file = os.path.join(user_dir, "settings.json")
     if os.path.isfile(settings_file):
         with open(settings_file, "r", encoding="utf-8") as f:
@@ -251,7 +251,7 @@ def sync_story(story_name: str, st_root: str = DEFAULT_ST_ROOT, user: str = DEFA
         ext = settings.setdefault("extension_settings", {})
         cl = ext.setdefault("SillyTavern-CharacterLocks", {"characterLocks": {}})
         cl_map = cl.setdefault("characterLocks", {})
-        cl_map[card_name] = {"connectionProfile": "Neon - High", "preset": "SFW - Political Realism (High)"}
+        cl_map[card_name] = {"connectionProfile": "Hydrogen - Medium", "preset": "SFW - Political Realism (Medium)"}
         if include_nsfw_card:
             cl_map[nsfw_card_name] = {"connectionProfile": "NSFW - 2. Reliable Budget (DeepSeek V4.1 Heretic)", "preset": "NanoGPT - Uncensored NSFW"}
         else:
@@ -284,7 +284,7 @@ def sync_story(story_name: str, st_root: str = DEFAULT_ST_ROOT, user: str = DEFA
         "lorebook": lorebook_file,
         "guides_lorebook": guides_file if os.path.isfile(guides_file) else None,
         "entries_count": len(wi_entries),
-        "locked_profile": "Neon - High",
+        "locked_profile": "Hydrogen - Medium",
         "locked_world": lorebook_name
     }
 

@@ -49,7 +49,7 @@ flowchart TD
 ```
 
 - **Phase A (Play & 2-Account Handover):** Zero-middleman live roleplay in SillyTavern (`http://127.0.0.1:8005`).
-  - **`Novel - SFW Co-Author` (`default-user`):** Pure SFW co-authoring (`Iron and Blood`, etc.) locked via `CharacterLocks` to `Neon - High` + `<story>-canon` (only `arc*` and latest chapter summary `constant: true`). Uses 8 effort-pinned CLIProxy profiles (`Hydrogen Med/High/xHigh`, `Neon Med/High/xHigh`, `Sonnet 5.5 Med`, `Opus 5.5 Med`). Click **Pack Handover → NSFW** to copy a compact ~450-word brief, and **Paste SFW Return** to resume cleanly after an explicit scene.
+  - **`Novel - SFW Co-Author` (`default-user`):** Pure SFW co-authoring (`Iron and Blood`, etc.) locked via `CharacterLocks` to `Hydrogen - Medium` + `<story>-canon` (only `arc*` and latest chapter summary `constant: true`). Uses 8 effort-pinned CLIProxy profiles (`Hydrogen Med/High/xHigh`, `Neon Med/High/xHigh`, `Sonnet 5.5 Med`, `Opus 5.5 Med`). Click **Pack Handover → NSFW** to copy a compact ~450-word brief, and **Paste SFW Return** to resume cleanly after an explicit scene.
   - **`NSFW Novel - Solo & Media` (`sfw-nsfw-novel`):** Completely isolated passwordless account with `novel-manager-st` disabled and `nanogpt-media-studio` enabled, running 6 community-vetted uncensored NanoGPT text profiles + dual image pipeline (cheap \$0.0034 draft → reference-guided i2i upgrade) + progressive video pipeline (short 480p 5s → longer 720p/1080p) + ready-made Quick Replies.
 - **Phase B (Compile):** Compile beats into integer chapters (`ch01.md`) or companion `.5` interludes (`ch01.5-interlude-<name>.md`).
 - **Phase C (Audit):** Zero-context Blind Reader Audit (`reader.md` on isolated `X-Session-ID`) + `prose_lint.py`.
