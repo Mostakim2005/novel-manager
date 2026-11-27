@@ -1,7 +1,7 @@
 import { loadTiers, getGroqKey, getNanoGptKey } from './config.mjs';
 
-const CENSORED_PROVIDER_RE = /^(openai\/|anthropic\/|claude|gpt-4|gpt-5|o1|o3|o4|gemini|google\/|perplexity|x-ai\/grok)/i;
-const UNCENSORED_HINT_RE = /(uncensored|abliterated|ablated|nsfw|erotica|roleplay|rp|mythomax|magnum|lumimaid|euryale|stheno|fimbulvetr|rocinante|eva|chronos|dolphin|hermes|l3-8b-stheno|midnight|wayfarer|unholy|dark|nous|venice)/i;
+const CENSORED_PROVIDER_RE = /^(openai\/|anthropic\/|claude-|gpt-4|gpt-5|o1|o3|o4|gemini|google\/|perplexity\/)/i;
+const UNCENSORED_HINT_RE = /(uncensored|abliterated|ablated|nsfw|erotica|roleplay|magnum|lumimaid|euryale|stheno|fimbulvetr|rocinante|dolphin|hermes|venice|midnight|wayfarer|unholy|behemoth|nevoria|cydonia|skyfall|sorcerer|valkyrie|anubis|mythomax|dark|lust|spicy|heretic|derestricted)/i;
 
 function resolveGatewayRequest(tierConfig, tiers) {
     const gatewayName = tierConfig.gateway || 'cliproxy';
@@ -107,12 +107,24 @@ export async function callTierLLM(tierName, messages, opts = {}) {
     };
 }
 
+function capHas(caps, word) {
+    if (Array.isArray(caps)) return caps.some(c => String(c).toLowerCase().includes(word));
+    if (caps && typeof caps === 'object') return Boolean(caps[word]);
+    return false;
+}
+
 function numericCost(entry) {
-    const input = Number(entry?.cost?.input ?? entry?.pricing?.prompt ?? entry?.price ?? 0);
-    const output = Number(entry?.cost?.output ?? entry?.pricing?.completion ?? entry?.price ?? 0);
-    if (Number.isFinite(input) && Number.isFinite(output) && (input > 0 || output > 0)) {
-        return input + output;
+    const p = entry?.pricing || entry?.cost || {};
+    if (p && typeof p === 'object') {
+        const input = Number(p.input ?? p.prompt ?? 0);
+        const output = Number(p.output ?? p.completion ?? 0);
+        if (Number.isFinite(input) && Number.isFinite(output) && (input > 0 || output > 0)) {
+            return input + output;
+        }
     }
+    const desc = String(entry?.description || '');
+    const m = desc.match(/\$([0-9]+(?:\.[0-9]+)?)/);
+    if (m) return Number(m[1]);
     const flat = Number(entry?.costEstimate ?? entry?.usd ?? 9999);
     return Number.isFinite(flat) ? flat : 9999;
 }
@@ -126,17 +138,25 @@ export function filterAndSortUncensoredModels(rawEntries, kind = 'text') {
         const id = String(item.model || item.id || item.name || '').trim();
         const name = String(item.name || item.title || id).trim();
         const desc = String(item.description || '').trim();
+        const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
         if (!id) continue;
 
-        const haystack = `${id} ${name} ${desc}`;
-        const nsfwFlag = Boolean(item.capabilities?.nsfw || item.nsfw || item.uncensored);
+        const haystack = `${id} ${name} ${desc} ${tags}`;
+        const nsfwFlag = Boolean(
+            item.uncensored
+            || item.censored === false
+            || capHas(item.capabilities, 'nsfw')
+            || capHas(item.capabilities, 'uncensored')
+        );
         const explicitlyUncensored = nsfwFlag || UNCENSORED_HINT_RE.test(haystack);
 
         if (kind === 'text') {
-            if (CENSORED_PROVIDER_RE.test(id) && !explicitlyUncensored) continue;
+            if (CENSORED_PROVIDER_RE.test(id) && !/(uncensored|abliterated|heretic)/i.test(id)) continue;
             if (!explicitlyUncensored) continue;
         } else if (kind === 'image') {
-            if (!nsfwFlag && !UNCENSORED_HINT_RE.test(haystack)) continue;
+            if (!nsfwFlag && !/(nsfw|uncensored)/i.test(haystack)) continue;
+        } else if (kind === 'video') {
+            if (item.censored !== false && !/(uncensored|nsfw|spicy)/i.test(haystack)) continue;
         }
 
         filtered.push({
@@ -145,7 +165,7 @@ export function filterAndSortUncensoredModels(rawEntries, kind = 'text') {
             cost_score: numericCost(item),
             subscription_included: Boolean(item.subscription?.included || item.includedInSubscription),
             nsfw: nsfwFlag || explicitlyUncensored,
-            context_length: item.context_length || item.maxContext || null,
+            context_length: item.maxInputTokens || item.context_length || item.maxContext || null,
             description: desc.slice(0, 140)
         });
     }

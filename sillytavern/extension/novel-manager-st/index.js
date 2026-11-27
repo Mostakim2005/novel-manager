@@ -126,7 +126,7 @@ async function packHandoverToNsfw() {
             applyLabel: 'Switch to NSFW Card & Paste',
             onApply: async () => {
                 await executeSlashCommandsWithOptions(`/go ${baseStory}-nsfw`);
-                await executeSlashCommandsWithOptions('/profile NanoGPT-NSFW');
+                await executeSlashCommandsWithOptions('/profile NSFW - Value (DeepSeek V4.1 Heretic)');
                 const box = document.getElementById('send_textarea');
                 if (box) box.value = `[SCENE HANDOVER]\n${handoverText}\n\n[DIRECTION]\n${goal || 'Begin the scene.'}`;
             }
@@ -162,7 +162,7 @@ async function returnSummaryToSfw() {
             applyLabel: 'Return to SFW Story & Paste',
             onApply: async () => {
                 await executeSlashCommandsWithOptions(`/go ${baseStory}`);
-                await executeSlashCommandsWithOptions('/profile Tier-SFW');
+                await executeSlashCommandsWithOptions('/profile SFW - Gemini 4 Neon');
                 const box = document.getElementById('send_textarea');
                 if (box) box.value = summaryText;
             }
@@ -203,12 +203,12 @@ function injectChatbarStrip() {
     strip.querySelector('#nm-btn-sfw').addEventListener('click', async () => {
         const baseStory = getBaseStoryName(getContext());
         await executeSlashCommandsWithOptions(`/go ${baseStory}`);
-        await executeSlashCommandsWithOptions('/profile Tier-SFW');
+        await executeSlashCommandsWithOptions('/profile SFW - Gemini 4 Neon');
     });
     strip.querySelector('#nm-btn-nsfw').addEventListener('click', async () => {
         const baseStory = getBaseStoryName(getContext());
         await executeSlashCommandsWithOptions(`/go ${baseStory}-nsfw`);
-        await executeSlashCommandsWithOptions('/profile NanoGPT-NSFW');
+        await executeSlashCommandsWithOptions('/profile NSFW - Value (DeepSeek V4.1 Heretic)');
     });
     strip.querySelector('#nm-btn-handover').addEventListener('click', packHandoverToNsfw);
     strip.querySelector('#nm-btn-return').addEventListener('click', returnSummaryToSfw);

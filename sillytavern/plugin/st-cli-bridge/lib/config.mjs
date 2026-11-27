@@ -49,10 +49,10 @@ export function defaultTiers() {
             groq: { base_url: 'https://api.groq.com/openai/v1', type: 'groq', profile_prefix: 'Groq-' }
         },
         tiers: {
-            workhorse: { label: 'SFW Story', profile: 'Tier-SFW', gateway: 'cliproxy', model: 'gemini-3.8-flash-high', default_detour_messages: null },
-            prose: { label: 'SFW Polish', profile: 'Tier-Prose-Boost', gateway: 'cliproxy', model: 'claude-sonnet-5-5-medium', default_detour_messages: 6 },
-            nsfw: { label: 'Explicit / NSFW (NanoGPT)', profile: 'NanoGPT-NSFW', gateway: 'nanogpt', model: 'nanogpt/uncensored-pending-discovery', budget_model: '', value_model: '', best_model: '', image_model: '', video_model: '', default_detour_messages: 8 },
-            librarian: { label: 'Background Helper', profile: 'Tier-Librarian', gateway: 'cliproxy', model: 'gemini-3.8-flash-high', default_detour_messages: null }
+            workhorse: { label: 'SFW Story', profile: 'SFW - Gemini 4 Neon', gateway: 'cliproxy', model: 'gemini-4-neon-xhigh', default_detour_messages: null },
+            prose: { label: 'SFW Prose (Sonnet 5.5)', profile: 'SFW - Sonnet 5.5', gateway: 'cliproxy', model: 'claude-sonnet-5-5-high', default_detour_messages: 6 },
+            nsfw: { label: 'Explicit / NSFW (NanoGPT)', profile: 'NSFW - Value (DeepSeek V4.1 Heretic)', gateway: 'nanogpt', model: 'pqhaz/DeepSeek-V4.1-Flash-1017-heretic', budget_model: 'thedrummer/artemis-31b-v1.2', value_model: 'pqhaz/DeepSeek-V4.1-Flash-1017-heretic', rp70b_model: 'Sao10K/L3.3-70B-Euryale-v2.3', best_model: 'z-ai/glm-5.3-uncensored', image_model: 'nsfw-gen-illustrious', video_model: 'wan-25-fast', default_detour_messages: 8 },
+            librarian: { label: 'Background Helper', profile: 'SFW - Gemini 4 Neon', gateway: 'cliproxy', model: 'gemini-4-neon-xhigh', default_detour_messages: null }
         }
     };
 }

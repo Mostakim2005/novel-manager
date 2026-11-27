@@ -18,14 +18,13 @@ def load_tiers_disk(st_root: str, user: str) -> dict:
     return {
         "gateways": {
             "cliproxy": {"base_url": "http://127.0.0.1:8317/v1", "type": "openai-compatible"},
-            "nanogpt": {"base_url": "https://nano-gpt.com/api/v1", "native_base": "https://nano-gpt.com/api", "type": "nanogpt"},
-            "groq": {"base_url": "https://api.groq.com/openai/v1", "type": "groq"}
+            "nanogpt": {"base_url": "https://nano-gpt.com/api/v1", "native_base": "https://nano-gpt.com/api", "type": "nanogpt"}
         },
         "tiers": {
-            "workhorse": {"label": "SFW Story", "profile": "Tier-SFW", "gateway": "cliproxy", "model": "gemini-3.8-flash-high", "default_detour_messages": None},
-            "prose": {"label": "SFW Polish", "profile": "Tier-Prose-Boost", "gateway": "cliproxy", "model": "claude-sonnet-5-5-medium", "default_detour_messages": 6},
-            "nsfw": {"label": "Explicit / NSFW (NanoGPT)", "profile": "NanoGPT-NSFW", "gateway": "nanogpt", "model": "nanogpt/uncensored-pending-discovery", "default_detour_messages": 8},
-            "librarian": {"label": "Background Helper", "profile": "Tier-Librarian", "gateway": "cliproxy", "model": "gemini-3.8-flash-high", "default_detour_messages": None}
+            "workhorse": {"label": "SFW Story", "profile": "SFW - Gemini 4 Neon", "gateway": "cliproxy", "model": "gemini-3.8-flash-high", "default_detour_messages": None},
+            "prose": {"label": "SFW Prose (Sonnet 5.5)", "profile": "SFW - Sonnet 5.5", "gateway": "cliproxy", "model": "claude-sonnet-5-5-high", "default_detour_messages": 6},
+            "nsfw": {"label": "Explicit / NSFW (NanoGPT)", "profile": "NSFW - Value (DeepSeek V4.1 Heretic)", "gateway": "nanogpt", "model": "pqhaz/DeepSeek-V4.1-Flash-1017-heretic", "default_detour_messages": 8},
+            "librarian": {"label": "Background Helper", "profile": "SFW - Gemini 4 Neon", "gateway": "cliproxy", "model": "gemini-3.8-flash-high", "default_detour_messages": None}
         }
     }
 

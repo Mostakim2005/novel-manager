@@ -162,7 +162,7 @@ class TestSTCli(unittest.TestCase):
         )
         self.assertEqual(
             s["extension_settings"]["SillyTavern-CharacterLocks"]["characterLocks"]["example-story-nsfw"]["connectionProfile"],
-            "NanoGPT-NSFW",
+            "NSFW - Value (DeepSeek V4.1 Heretic)",
         )
         self.assertTrue(os.path.isfile(res["nsfw_character_card"]))
 

@@ -248,8 +248,8 @@ def sync_story(story_name: str, st_root: str = DEFAULT_ST_ROOT, user: str = DEFA
         ext = settings.setdefault("extension_settings", {})
         cl = ext.setdefault("SillyTavern-CharacterLocks", {"characterLocks": {}})
         cl_map = cl.setdefault("characterLocks", {})
-        cl_map[card_name] = {"connectionProfile": "Tier-SFW", "preset": "SFW - Political Realism"}
-        cl_map[nsfw_card_name] = {"connectionProfile": "NanoGPT-NSFW", "preset": "NanoGPT - Uncensored NSFW"}
+        cl_map[card_name] = {"connectionProfile": "SFW - Gemini 4 Neon", "preset": "SFW - Political Realism"}
+        cl_map[nsfw_card_name] = {"connectionProfile": "NSFW - Value (DeepSeek V4.1 Heretic)", "preset": "NanoGPT - Uncensored NSFW"}
 
         wl = ext.setdefault("SillyTavern-WorldInfoLocks", {"characterLocks": {}})
         wl_map = wl.setdefault("characterLocks", {})
@@ -275,8 +275,8 @@ def sync_story(story_name: str, st_root: str = DEFAULT_ST_ROOT, user: str = DEFA
         "lorebook": lorebook_file,
         "guides_lorebook": guides_file if os.path.isfile(guides_file) else None,
         "entries_count": len(wi_entries),
-        "locked_profile": "Tier-SFW",
-        "locked_nsfw_profile": "NanoGPT-NSFW",
+        "locked_profile": "SFW - Gemini 4 Neon",
+        "locked_nsfw_profile": "NSFW - Value (DeepSeek V4.1 Heretic)",
         "locked_world": lorebook_name
     }
 
