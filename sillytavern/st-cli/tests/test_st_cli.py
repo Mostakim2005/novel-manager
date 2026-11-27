@@ -168,11 +168,21 @@ class TestSTCli(unittest.TestCase):
 
     def test_novel_sync_keeps_only_arc_and_latest_chapter_summary_constant(self):
         from st_cli import novel_sync
-        res = novel_sync.sync_story("iron-and-blood", st_root=self.test_dir, user="test-user")
+        from unittest import mock
+
+        tmp_story = os.path.join(self.test_dir, "mock-story")
+        os.makedirs(os.path.join(tmp_story, "summaries"), exist_ok=True)
+        for name in ("arc01-summary.md", "ch01-summary.md", "ch02-summary.md", "ch03-summary.md"):
+            with open(os.path.join(tmp_story, "summaries", name), "w", encoding="utf-8") as f:
+                f.write(f"Summary for {name}")
+
+        with mock.patch.object(novel_sync, "get_story_dir", return_value=tmp_story):
+            res = novel_sync.sync_story("mock-story", st_root=self.test_dir, user="test-user")
         self.assertTrue(res["success"])
         with open(res["lorebook"], "r", encoding="utf-8") as f:
             lore = json.load(f)
         by_comment = {e["comment"]: e for e in lore["entries"].values()}
+        self.assertTrue(by_comment["Summary: arc01-summary.md"]["constant"])
         self.assertFalse(by_comment["Summary: ch01-summary.md"]["constant"])
         self.assertFalse(by_comment["Summary: ch02-summary.md"]["constant"])
         self.assertTrue(by_comment["Summary: ch03-summary.md"]["constant"])
