@@ -122,7 +122,7 @@ class TestSTCli(unittest.TestCase):
     def test_model_tiers_disk_and_set(self):
         tiers = load_tiers_disk(st_root=self.test_dir, user="test-user")
         self.assertIn("workhorse", tiers["tiers"])
-        self.assertEqual(tiers["tiers"]["workhorse"]["model"], "gemini-3.8-flash-high")
+        self.assertEqual(tiers["tiers"]["workhorse"]["model"], "gemini-4-hydrogen-xhigh")
 
         updated = set_tier(
             tier="prose",
