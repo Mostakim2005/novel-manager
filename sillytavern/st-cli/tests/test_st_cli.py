@@ -161,10 +161,10 @@ class TestSTCli(unittest.TestCase):
             ["example-story-canon"],
         )
         self.assertEqual(
-            s["extension_settings"]["SillyTavern-CharacterLocks"]["characterLocks"]["example-story-nsfw"]["connectionProfile"],
-            "NSFW - Value (DeepSeek V4.1 Heretic)",
+            s["extension_settings"]["SillyTavern-CharacterLocks"]["characterLocks"]["example-story"]["connectionProfile"],
+            "Neon - High",
         )
-        self.assertTrue(os.path.isfile(res["nsfw_character_card"]))
+        self.assertIsNone(res["nsfw_character_card"])
 
     def test_novel_sync_keeps_only_arc_and_latest_chapter_summary_constant(self):
         from st_cli import novel_sync

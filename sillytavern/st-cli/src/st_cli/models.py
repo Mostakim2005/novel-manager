@@ -21,10 +21,10 @@ def load_tiers_disk(st_root: str, user: str) -> dict:
             "nanogpt": {"base_url": "https://nano-gpt.com/api/v1", "native_base": "https://nano-gpt.com/api", "type": "nanogpt"}
         },
         "tiers": {
-            "workhorse": {"label": "SFW Story", "profile": "SFW - Gemini 4 Neon", "gateway": "cliproxy", "model": "gemini-3.8-flash-high", "default_detour_messages": None},
-            "prose": {"label": "SFW Prose (Sonnet 5.5)", "profile": "SFW - Sonnet 5.5", "gateway": "cliproxy", "model": "claude-sonnet-5-5-high", "default_detour_messages": 6},
-            "nsfw": {"label": "Explicit / NSFW (NanoGPT)", "profile": "NSFW - Value (DeepSeek V4.1 Heretic)", "gateway": "nanogpt", "model": "pqhaz/DeepSeek-V4.1-Flash-1017-heretic", "default_detour_messages": 8},
-            "librarian": {"label": "Background Helper", "profile": "SFW - Gemini 4 Neon", "gateway": "cliproxy", "model": "gemini-3.8-flash-high", "default_detour_messages": None}
+            "workhorse": {"label": "SFW Story (Neon High)", "profile": "Neon - High", "gateway": "cliproxy", "model": "gemini-3.8-flash-high", "default_detour_messages": None},
+            "prose": {"label": "SFW Prose (Sonnet 5.5 Med)", "profile": "Sonnet 5.5 - Medium", "gateway": "cliproxy", "model": "claude-sonnet-5-5-high", "default_detour_messages": 6},
+            "nsfw": {"label": "NSFW Account Default (DeepSeek Heretic)", "profile": "NSFW - 2. Reliable Budget (DeepSeek V4.1 Heretic)", "gateway": "nanogpt", "model": "pqhaz/DeepSeek-V4.1-Flash-1017-heretic", "default_detour_messages": 8},
+            "librarian": {"label": "Background Helper (Neon)", "profile": "Neon - Medium", "gateway": "cliproxy", "model": "gemini-3.8-flash-high", "default_detour_messages": None}
         }
     }
 

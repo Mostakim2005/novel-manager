@@ -1,0 +1,11 @@
+{
+    "display_name": "NanoGPT Media Studio (Dual Image & Progressive Video)",
+    "loading_order": 50,
+    "requires": [],
+    "optional": [],
+    "js": "index.js",
+    "css": "style.css",
+    "author": "Novel Manager",
+    "version": "1.0.0",
+    "description": "Dual-stage cheap-draft -> reference-upgrade NSFW image pipeline, progressive 480p/5s -> longer video pipeline, and SFW/NSFW handover prompt helpers."
+}

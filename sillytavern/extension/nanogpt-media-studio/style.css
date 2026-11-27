@@ -1,0 +1,42 @@
+.ngm-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    background: rgba(24, 24, 34, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    margin-bottom: 4px;
+    font-size: 0.78rem;
+    color: #eceff4;
+}
+.ngm-btn {
+    background: rgba(46, 52, 64, 0.92);
+    color: #e5e9f0;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 4px;
+    padding: 3px 8px;
+    cursor: pointer;
+    font-size: 0.76rem;
+}
+.ngm-btn:hover { background: rgba(67, 76, 94, 0.96); border-color: #88c0d0; }
+.ngm-btn.primary { background: #5e81ac; border-color: #81a1c1; color: #fff; font-weight: 600; }
+.ngm-panel {
+    padding: 12px;
+    background: rgba(22, 24, 32, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    margin-bottom: 12px;
+}
+.ngm-row { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+.ngm-input, .ngm-select, .ngm-textarea {
+    background: rgba(18, 20, 28, 0.9);
+    color: #eceff4;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 0.78rem;
+}
+.ngm-textarea { width: 100%; min-height: 68px; }
+.ngm-preview img, .ngm-preview video { max-width: 100%; border-radius: 6px; margin-top: 8px; }

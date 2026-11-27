@@ -41,7 +41,9 @@ jobs:
           node --check sillytavern/plugin/st-cli-bridge/lib/llm.mjs 2>&1 | tee -a .ci-logs/01-node-syntax.log
           node --check sillytavern/plugin/st-cli-bridge/routes/bridge.mjs 2>&1 | tee -a .ci-logs/01-node-syntax.log
           node --check sillytavern/plugin/st-cli-bridge/routes/novel.mjs 2>&1 | tee -a .ci-logs/01-node-syntax.log
+          node --check sillytavern/plugin/st-cli-bridge/routes/media.mjs 2>&1 | tee -a .ci-logs/01-node-syntax.log
           node --check sillytavern/extension/novel-manager-st/index.js 2>&1 | tee -a .ci-logs/01-node-syntax.log
+          node --check sillytavern/extension/nanogpt-media-studio/index.js 2>&1 | tee -a .ci-logs/01-node-syntax.log
           node --check sillytavern/extension/st-cli-bridge/index.js 2>&1 | tee -a .ci-logs/01-node-syntax.log
           echo "All Node.js modules syntax verified successfully." 2>&1 | tee -a .ci-logs/01-node-syntax.log
 
