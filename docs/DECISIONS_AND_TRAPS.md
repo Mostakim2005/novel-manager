@@ -28,6 +28,16 @@ Opus 5.5 burns quota excessively and is unnecessarily heavy for iterative rolepl
 
 Clear, semantic filenames are easier for speech-to-text dictation and avoid numeric prefix re-indexing when files are reorganized. `[DECIDED BY: HUMAN]`
 
+### [TYPE: Decision-Two-Mode-Handover] | Aliases: sfw nsfw split, handover, token burn
+> **1-Line Summary:** Replace mid-chat model switching with isolated `Tier-SFW` and `NanoGPT-NSFW` cards connected via lean handovers and SFW emotional-progression deltas.
+
+Switching models mid-chat breaks prompt caching and forces paid uncensored APIs to re-read full novel context. Packing a ~450-word handover into `<story>-nsfw` and returning only an SFW canon/emotional delta keeps NanoGPT costs minimal, prevents SFW provider filter triggers, and keeps `arc*` + latest chapter summary as the only `constant: true` summaries in `novel_sync.py`. `[DECIDED BY: HUMAN]`
+
+### [TYPE: Decision-Dual-Account-Isolation] | Aliases: multi-user, privacy, accounts
+> **1-Line Summary:** Use SillyTavern multi-user accounts (`default-user` as `Novel` for co-authoring; `sfw-nsfw-novel` as `SFW & NSFW Novel` for isolated solo play) with passwordless local switching.
+
+Separating ST `data/<handle>/` directories keeps private solo chats, cards, and media completely isolated from `Novel Manager` syncs and coding agents, while `CharacterLocks` and `WorldInfoLocks` manage SFW vs. NSFW switching inside each account. `[DECIDED BY: HUMAN]`
+
 ### [TYPE: Decision-Modular-Bridge-CSRF] | Aliases: audit patches, st-cli-bridge refactor
 > **1-Line Summary:** Modularize st-cli-bridge routes and enforce CSRF cookie-jar in st-cli client.
 

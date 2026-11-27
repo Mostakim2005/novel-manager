@@ -18,12 +18,13 @@ def load_tiers_disk(st_root: str, user: str) -> dict:
     return {
         "gateways": {
             "cliproxy": {"base_url": "http://127.0.0.1:8317/v1", "type": "openai-compatible"},
+            "nanogpt": {"base_url": "https://nano-gpt.com/api/v1", "native_base": "https://nano-gpt.com/api", "type": "nanogpt"},
             "groq": {"base_url": "https://api.groq.com/openai/v1", "type": "groq"}
         },
         "tiers": {
-            "workhorse": {"label": "Workhorse", "profile": "Tier-Workhorse", "gateway": "cliproxy", "model": "gemini-3.8-flash-high", "default_detour_messages": None},
-            "prose": {"label": "Prose Boost", "profile": "Tier-Prose-Boost", "gateway": "cliproxy", "model": "claude-sonnet-5-5-medium", "default_detour_messages": 6},
-            "nsfw": {"label": "Explicit / NSFW", "profile": "Groq-NSFW-120B", "gateway": "groq", "model": "openai/gpt-oss-120b", "fallback_model": "llama-3.3-70b-versatile", "default_detour_messages": 8},
+            "workhorse": {"label": "SFW Story", "profile": "Tier-SFW", "gateway": "cliproxy", "model": "gemini-3.8-flash-high", "default_detour_messages": None},
+            "prose": {"label": "SFW Polish", "profile": "Tier-Prose-Boost", "gateway": "cliproxy", "model": "claude-sonnet-5-5-medium", "default_detour_messages": 6},
+            "nsfw": {"label": "Explicit / NSFW (NanoGPT)", "profile": "NanoGPT-NSFW", "gateway": "nanogpt", "model": "nanogpt/uncensored-pending-discovery", "default_detour_messages": 8},
             "librarian": {"label": "Background Helper", "profile": "Tier-Librarian", "gateway": "cliproxy", "model": "gemini-3.8-flash-high", "default_detour_messages": None}
         }
     }
@@ -36,7 +37,7 @@ def save_tiers_disk(data: dict, st_root: str, user: str) -> None:
         json.dump(data, f, indent=4, ensure_ascii=False)
 
 
-def discover_models(url: str = "http://127.0.0.1:8000", st_root: str = r"E:\SillyTavern", user: str = "default-user") -> dict:
+def discover_models(url: str = "http://127.0.0.1:8005", st_root: str = r"E:\SillyTavern", user: str = "default-user") -> dict:
     try:
         data = STHttpClient(url).get_json("/api/plugins/st-cli-bridge/models/discover", timeout=3.0)
         if data.get("success"):
@@ -61,7 +62,7 @@ def discover_models(url: str = "http://127.0.0.1:8000", st_root: str = r"E:\Sill
     }
 
 
-def list_tiers(url: str = "http://127.0.0.1:8000", st_root: str = r"E:\SillyTavern", user: str = "default-user") -> dict:
+def list_tiers(url: str = "http://127.0.0.1:8005", st_root: str = r"E:\SillyTavern", user: str = "default-user") -> dict:
     try:
         return STHttpClient(url).get_json("/api/plugins/st-cli-bridge/tiers", timeout=2.0)
     except Exception:
@@ -74,7 +75,7 @@ def set_tier(
     model: str,
     gateway: str = None,
     detour_messages: int = None,
-    url: str = "http://127.0.0.1:8000",
+    url: str = "http://127.0.0.1:8005",
     st_root: str = r"E:\SillyTavern",
     user: str = "default-user",
 ) -> dict:

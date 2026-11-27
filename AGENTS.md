@@ -36,17 +36,17 @@ Before writing any character's move or reaction, reason through four lenses:
 - **Information Travels at Setting Speed:** Rumors arrive late, partial, or distorted. Stale or wrong information is a primary engine of political drama.
 - **Organic Off-Screen Clocks:** Track off-stage faction moves in `secret-plots-and-offscreen-public-world-lore.md` as natural co-author prose (never rigid key-value triggers). Advance clocks post-scene via `Tick Off-Screen World` and apply only human-approved updates.
 
-## 5. Dynamic Model Tiers & Scoped Detours
+## 5. Dynamic Model Tiers & 2-Mode Handover
 
 Model assignments live in `model-tiers.json` and can be swapped anytime via `st-cli models discover --json` and `st-cli models tier set <tier> <model-id>`:
-- **`workhorse`:** Full-context daily scene driver (default: `gemini-3.8-flash-high`, swappable to `DeepSeek-V4.1-1017-Flash` or newer models).
-- **`prose`:** Selective **scoped detour** (last `N` messages or selected section + scene snapshot) for pivotal dialogue, nuanced political scenes, or Phase B chapter polish (default: `claude-sonnet-5-5-medium`).
-- **`nsfw`:** Selective **scoped detour** for explicit/uncensored scenes without sending the full chat history (default: Groq `openai/gpt-oss-120b` / `llama-3.3-70b-versatile`).
-- **`librarian`:** Fast background model powering `WorldInfo-Recommender`, `Tick Off-Screen World`, and isolated `reader.md` audits (default: `gemini-3.8-flash-high`).
+- **`workhorse` (`Tier-SFW`):** Full-context SFW Story & political realism driver via CLIProxy (default: `gemini-3.8-flash-high`).
+- **`prose` (`Tier-Prose-Boost`):** Optional scoped SFW prose polish during compilation or pivotal dialogue (default: `claude-sonnet-5-5-medium`).
+- **`nsfw` (`NanoGPT-NSFW`):** Isolated uncensored/abliterated NanoGPT tier for lean `<story>-nsfw` handover scenes, SFW emotional-progression return deltas, media character sheets, and NanoGPT image/video generation.
+- **`librarian` (`Tier-Librarian`):** Fast background model powering Handover Packing (`/novel/pack-handover`), `WorldInfo-Recommender`, `Tick Off-Screen World`, and isolated `reader.md` audits (default: `gemini-3.8-flash-high`).
 
 ## 6. The Four-Phase Collaboration Loop
 
-1. **Phase A — Play (Inside SillyTavern):** Play short, punchy turns directly with the Scene Narrator. Use the chat-bar Scoped Detour Strip (`Workhorse` / `Prose Boost` / `Explicit`) when a scene's needs shift mid-chat, and `QuickPersona` for secondary POV or `.5` interlude scenes.
+1. **Phase A — Play (Inside SillyTavern on `http://127.0.0.1:8005`):** Play short, punchy turns directly with the SFW Scene Narrator (`<story>` locked to `Tier-SFW`). When an explicit scene arises, click **Handover → NSFW** on the chat-bar strip to pack a compact scene brief into `<story>-nsfw` (`NanoGPT-NSFW`), play the scene, and click **NSFW → SFW Delta** to archive explicit beats (`chapters/nsfw-scenes/`) and return a non-explicit emotional summary. Use `QuickPersona` for secondary POV or `.5` interlude scenes.
 2. **Phase B — Compile:** Export Phase A beats (`st-cli novel export-beats` or extension button), outline how the beats connect for human approval, draft the integer chapter (`chXX.md`) or companion interlude (`chXX.5-interlude-<name>.md`) in `story/<story-name>/chapters/`, and sync updated canon files cleanly.
 3. **Phase C — Isolated Blind Reader Audit & Prose Lint:** Send **only** locked `summaries/arc*.md`, recent `summaries/ch*.md`, and the draft chapter to a fresh zero-context audit (`reader.md` on an isolated pooled session via `X-Session-ID: reader-audit`). Triage findings with the human, apply approved edits, and run `python scripts/prose_lint.py <chapter-file> --fix`.
 4. **Phase D — Lock, Summarize & Push Back to SillyTavern:** After human sign-off, write `summaries/chXX-summary.md` (and `arcXX-summary.md` every 5–6 chapters), update `session-status.md`, and run `st-cli novel sync <story-name>` so SillyTavern starts the next session with fresh canon.

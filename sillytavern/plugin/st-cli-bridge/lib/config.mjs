@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 export const USER_HANDLE = process.env.ST_CLI_USER || 'default-user';
@@ -6,6 +7,7 @@ export const ST_ROOT = path.resolve(process.env.ST_ROOT || process.cwd());
 export const DATA_DIR = path.join(ST_ROOT, 'data', USER_HANDLE);
 export const TIERS_FILE = path.join(DATA_DIR, 'novel-manager-tiers.json');
 export const PATHS_FILE = path.join(DATA_DIR, 'novel-manager-paths.json');
+export const ECOSYSTEM_SECRETS_FILE = path.join(os.homedir(), '.local', 'share', 'ecosystem-secrets.json');
 
 export function getNovelManagerRoot() {
     if (process.env.NOVEL_MANAGER_ROOT && fs.existsSync(process.env.NOVEL_MANAGER_ROOT)) {
@@ -43,12 +45,13 @@ export function defaultTiers() {
     return {
         gateways: {
             cliproxy: { base_url: 'http://127.0.0.1:8317/v1', type: 'openai-compatible' },
+            nanogpt: { base_url: 'https://nano-gpt.com/api/v1', native_base: 'https://nano-gpt.com/api', type: 'nanogpt' },
             groq: { base_url: 'https://api.groq.com/openai/v1', type: 'groq', profile_prefix: 'Groq-' }
         },
         tiers: {
-            workhorse: { label: 'Workhorse', profile: 'Tier-Workhorse', gateway: 'cliproxy', model: 'gemini-3.8-flash-high', default_detour_messages: null },
-            prose: { label: 'Prose Boost', profile: 'Tier-Prose-Boost', gateway: 'cliproxy', model: 'claude-sonnet-5-5-medium', default_detour_messages: 6 },
-            nsfw: { label: 'Explicit / NSFW', profile: 'Groq-NSFW-120B', gateway: 'groq', model: 'openai/gpt-oss-120b', fallback_model: 'llama-3.3-70b-versatile', default_detour_messages: 8 },
+            workhorse: { label: 'SFW Story', profile: 'Tier-SFW', gateway: 'cliproxy', model: 'gemini-3.8-flash-high', default_detour_messages: null },
+            prose: { label: 'SFW Polish', profile: 'Tier-Prose-Boost', gateway: 'cliproxy', model: 'claude-sonnet-5-5-medium', default_detour_messages: 6 },
+            nsfw: { label: 'Explicit / NSFW (NanoGPT)', profile: 'NanoGPT-NSFW', gateway: 'nanogpt', model: 'nanogpt/uncensored-pending-discovery', budget_model: '', value_model: '', best_model: '', image_model: '', video_model: '', default_detour_messages: 8 },
             librarian: { label: 'Background Helper', profile: 'Tier-Librarian', gateway: 'cliproxy', model: 'gemini-3.8-flash-high', default_detour_messages: null }
         }
     };
@@ -57,7 +60,12 @@ export function defaultTiers() {
 export function loadTiers() {
     try {
         if (fs.existsSync(TIERS_FILE)) {
-            return JSON.parse(fs.readFileSync(TIERS_FILE, 'utf8'));
+            const parsed = JSON.parse(fs.readFileSync(TIERS_FILE, 'utf8'));
+            const defs = defaultTiers();
+            return {
+                gateways: { ...defs.gateways, ...(parsed.gateways || {}) },
+                tiers: { ...defs.tiers, ...(parsed.tiers || {}) }
+            };
         }
     } catch (e) {
         console.error('[st-cli-bridge] Error loading tiers:', e);
@@ -71,16 +79,37 @@ export function saveTiers(tiers) {
     fs.renameSync(tmp, TIERS_FILE);
 }
 
-export function getGroqKey() {
-    try {
-        const secretsPath = path.join(DATA_DIR, 'secrets.json');
-        if (fs.existsSync(secretsPath)) {
-            const sec = JSON.parse(fs.readFileSync(secretsPath, 'utf8'));
-            const key = sec.groq || sec.api_key_groq || '';
-            if (typeof key === 'string' && key && !key.includes('placeholder')) return key;
-        }
-    } catch (_) {}
+/**
+ * Resolves an API secret from SillyTavern's per-user secrets.json or ecosystem-secrets.json.
+ * @param {string[]} keyCandidates Candidate property names to inspect.
+ * @returns {string}
+ */
+export function getSecretKey(keyCandidates) {
+    const files = [path.join(DATA_DIR, 'secrets.json'), ECOSYSTEM_SECRETS_FILE];
+    for (const filePath of files) {
+        try {
+            if (!fs.existsSync(filePath)) continue;
+            const sec = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+            const containers = [sec, sec.tokens].filter(c => c && typeof c === 'object');
+            for (const container of containers) {
+                for (const k of keyCandidates) {
+                    const val = container[k];
+                    if (typeof val === 'string' && val.trim() && !val.includes('placeholder')) {
+                        return val.trim();
+                    }
+                }
+            }
+        } catch (_) {}
+    }
     return '';
+}
+
+export function getGroqKey() {
+    return getSecretKey(['groq', 'api_key_groq']);
+}
+
+export function getNanoGptKey() {
+    return getSecretKey(['api_key_nanogpt', 'nanogpt', 'NANOGPT_API_KEY']);
 }
 
 export function readStoryDoc(storyDir, newName, legacyName) {

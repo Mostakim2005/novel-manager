@@ -1,11 +1,64 @@
-import { loadTiers, getGroqKey } from './config.mjs';
+import { loadTiers, getGroqKey, getNanoGptKey } from './config.mjs';
+
+const CENSORED_PROVIDER_RE = /^(openai\/|anthropic\/|claude|gpt-4|gpt-5|o1|o3|o4|gemini|google\/|perplexity|x-ai\/grok)/i;
+const UNCENSORED_HINT_RE = /(uncensored|abliterated|ablated|nsfw|erotica|roleplay|rp|mythomax|magnum|lumimaid|euryale|stheno|fimbulvetr|rocinante|eva|chronos|dolphin|hermes|l3-8b-stheno|midnight|wayfarer|unholy|dark|nous|venice)/i;
+
+function resolveGatewayRequest(tierConfig, tiers) {
+    const gatewayName = tierConfig.gateway || 'cliproxy';
+    const gw = tiers.gateways?.[gatewayName] || {};
+    const cpaBase = (tiers.gateways?.cliproxy?.base_url || 'http://127.0.0.1:8317/v1').replace(/\/+$/, '');
+
+    if (gatewayName === 'nanogpt') {
+        const key = getNanoGptKey();
+        if (!key) {
+            const err = new Error('NanoGPT API key not configured in SillyTavern secrets.json (api_key_nanogpt) or ecosystem-secrets.json.');
+            err.status = 400;
+            throw err;
+        }
+        const base = (gw.base_url || 'https://nano-gpt.com/api/v1').replace(/\/+$/, '');
+        return {
+            endpoint: `${base}/chat/completions`,
+            authHeader: `Bearer ${key}`,
+            model: tierConfig.model,
+            gatewayName
+        };
+    }
+
+    if (gatewayName === 'groq') {
+        const groqKey = getGroqKey();
+        if (groqKey) {
+            const base = (gw.base_url || 'https://api.groq.com/openai/v1').replace(/\/+$/, '');
+            return {
+                endpoint: `${base}/chat/completions`,
+                authHeader: `Bearer ${groqKey}`,
+                model: tierConfig.model,
+                gatewayName
+            };
+        }
+        return {
+            endpoint: `${cpaBase}/chat/completions`,
+            authHeader: 'Bearer local-cpa',
+            model: tierConfig.fallback_model || 'gpt-oss-120b-medium',
+            gatewayName: 'cliproxy'
+        };
+    }
+
+    const base = (gw.base_url || cpaBase).replace(/\/+$/, '');
+    return {
+        endpoint: `${base}/chat/completions`,
+        authHeader: 'Bearer local-cpa',
+        model: tierConfig.model,
+        gatewayName
+    };
+}
 
 export async function callTierLLM(tierName, messages, opts = {}) {
     const {
         sessionId = `st-bridge-${tierName}`,
         maxTokens = 1500,
         temperature = 0.7,
-        timeoutMs = 60000
+        timeoutMs = 60000,
+        modelOverride = null
     } = opts;
 
     const tiers = loadTiers();
@@ -14,23 +67,12 @@ export async function callTierLLM(tierName, messages, opts = {}) {
         throw new Error(`Unknown tier '${tierName}'`);
     }
 
-    const cpaBase = tiers.gateways?.cliproxy?.base_url || 'http://127.0.0.1:8317/v1';
-    const groqKey = getGroqKey();
-
-    let endpoint = `${cpaBase.replace(/\/+$/, '')}/chat/completions`;
-    let authHeader = 'Bearer local-cpa';
-    let model = tierConfig.model;
+    const resolved = resolveGatewayRequest(tierConfig, tiers);
+    let model = modelOverride || resolved.model;
     const headers = {
         'Content-Type': 'application/json',
         'X-Session-ID': sessionId
     };
-
-    if (tierConfig.gateway === 'groq' && groqKey) {
-        endpoint = `${(tiers.gateways?.groq?.base_url || 'https://api.groq.com/openai/v1').replace(/\/+$/, '')}/chat/completions`;
-        authHeader = `Bearer ${groqKey}`;
-    } else if (tierConfig.gateway === 'groq' && !groqKey) {
-        model = tierConfig.fallback_model || 'gpt-oss-120b-medium';
-    }
 
     const doCall = async (targetUrl, targetAuth, targetModel) => {
         return fetch(targetUrl, {
@@ -41,13 +83,13 @@ export async function callTierLLM(tierName, messages, opts = {}) {
         });
     };
 
-    let res = await doCall(endpoint, authHeader, model);
+    let res = await doCall(resolved.endpoint, resolved.authHeader, model);
 
-    // Resilient Groq -> CLIProxy fallback for NSFW tier
-    if (!res.ok && tierName === 'nsfw' && endpoint.includes('groq.com')) {
-        const fallbackUrl = `${cpaBase.replace(/\/+$/, '')}/chat/completions`;
+    // Resilient Groq -> CLIProxy fallback for legacy setups
+    if (!res.ok && tierName === 'nsfw' && resolved.endpoint.includes('groq.com')) {
+        const cpaBase = (tiers.gateways?.cliproxy?.base_url || 'http://127.0.0.1:8317/v1').replace(/\/+$/, '');
         model = 'gpt-oss-120b-medium';
-        res = await doCall(fallbackUrl, 'Bearer local-cpa', model);
+        res = await doCall(`${cpaBase}/chat/completions`, 'Bearer local-cpa', model);
     }
 
     if (!res.ok) {
@@ -62,5 +104,89 @@ export async function callTierLLM(tierName, messages, opts = {}) {
         model,
         content: data.choices?.[0]?.message?.content || '',
         raw: data
+    };
+}
+
+function numericCost(entry) {
+    const input = Number(entry?.cost?.input ?? entry?.pricing?.prompt ?? entry?.price ?? 0);
+    const output = Number(entry?.cost?.output ?? entry?.pricing?.completion ?? entry?.price ?? 0);
+    if (Number.isFinite(input) && Number.isFinite(output) && (input > 0 || output > 0)) {
+        return input + output;
+    }
+    const flat = Number(entry?.costEstimate ?? entry?.usd ?? 9999);
+    return Number.isFinite(flat) ? flat : 9999;
+}
+
+export function filterAndSortUncensoredModels(rawEntries, kind = 'text') {
+    const list = Array.isArray(rawEntries) ? rawEntries : Object.values(rawEntries || {});
+    const filtered = [];
+
+    for (const item of list) {
+        if (!item || typeof item !== 'object') continue;
+        const id = String(item.model || item.id || item.name || '').trim();
+        const name = String(item.name || item.title || id).trim();
+        const desc = String(item.description || '').trim();
+        if (!id) continue;
+
+        const haystack = `${id} ${name} ${desc}`;
+        const nsfwFlag = Boolean(item.capabilities?.nsfw || item.nsfw || item.uncensored);
+        const explicitlyUncensored = nsfwFlag || UNCENSORED_HINT_RE.test(haystack);
+
+        if (kind === 'text') {
+            if (CENSORED_PROVIDER_RE.test(id) && !explicitlyUncensored) continue;
+            if (!explicitlyUncensored) continue;
+        } else if (kind === 'image') {
+            if (!nsfwFlag && !UNCENSORED_HINT_RE.test(haystack)) continue;
+        }
+
+        filtered.push({
+            id,
+            name,
+            cost_score: numericCost(item),
+            subscription_included: Boolean(item.subscription?.included || item.includedInSubscription),
+            nsfw: nsfwFlag || explicitlyUncensored,
+            context_length: item.context_length || item.maxContext || null,
+            description: desc.slice(0, 140)
+        });
+    }
+
+    filtered.sort((a, b) => a.cost_score - b.cost_score || a.id.localeCompare(b.id));
+    return filtered;
+}
+
+export async function fetchNanoGptUncensoredCatalog() {
+    const key = getNanoGptKey();
+    if (!key) {
+        return { configured: false, text: [], image: [], video: [] };
+    }
+
+    const headers = { 'x-api-key': key, Accept: 'application/json' };
+    const [modelsRes, imgRes] = await Promise.allSettled([
+        fetch('https://nano-gpt.com/api/models', { headers, signal: AbortSignal.timeout(8000) }),
+        fetch('https://nano-gpt.com/api/v1/image-models', { headers, signal: AbortSignal.timeout(8000) })
+    ]);
+
+    let textRaw = [];
+    let imageRaw = [];
+    let videoRaw = [];
+
+    if (modelsRes.status === 'fulfilled' && modelsRes.value.ok) {
+        const data = await modelsRes.value.json();
+        textRaw = data?.models?.text ? Object.values(data.models.text) : (data?.data || []);
+        imageRaw = data?.models?.image ? Object.values(data.models.image) : [];
+        videoRaw = data?.models?.video ? Object.values(data.models.video) : [];
+    }
+
+    if (imgRes.status === 'fulfilled' && imgRes.value.ok) {
+        const imgData = await imgRes.value.json();
+        const extraImages = Array.isArray(imgData?.data) ? imgData.data : Object.values(imgData?.models || imgData || {});
+        if (extraImages.length > imageRaw.length) imageRaw = extraImages;
+    }
+
+    return {
+        configured: true,
+        text: filterAndSortUncensoredModels(textRaw, 'text'),
+        image: filterAndSortUncensoredModels(imageRaw, 'image'),
+        video: filterAndSortUncensoredModels(videoRaw, 'video')
     };
 }

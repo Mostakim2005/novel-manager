@@ -3,7 +3,9 @@ import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import {
+    DATA_DIR,
     getNovelManagerRoot,
+    getNanoGptKey,
     loadTiers,
     readStoryDoc,
     resolveInside,
@@ -12,6 +14,18 @@ import {
 import { callTierLLM } from '../lib/llm.mjs';
 
 const execFileAsync = promisify(execFile);
+
+function cleanStoryName(storyName) {
+    return safeName(String(storyName || '').replace(/-nsfw$/i, ''));
+}
+
+function formatRecentBeats(messages, fallbackLimit = 8) {
+    return (messages || [])
+        .slice(-fallbackLimit)
+        .map(m => `${m.name || (m.is_user ? 'User' : 'Narrator')}: ${m.content || m.mes || ''}`)
+        .filter(Boolean)
+        .join('\n\n');
+}
 
 export function registerNovelRoutes(router) {
     // Scoped Context Detour (honors client windowSize, capped safely at 30)
@@ -36,7 +50,7 @@ export function registerNovelRoutes(router) {
                 : 'You are a master co-author crafting grounded, nuanced prose in third-person limited POV. Maintain period-authentic speech, psychological subtext, and vivid physical sensory details. Avoid modern jargon, faux-archaic diction, and narrator lectures.';
 
             if (includeSnapshot && storyName) {
-                const storyDir = resolveInside(path.join(getNovelManagerRoot(), 'story'), safeName(storyName));
+                const storyDir = resolveInside(path.join(getNovelManagerRoot(), 'story'), cleanStoryName(storyName));
                 const snap = readStoryDoc(storyDir, 'current-state-snapshot.md', 'so-far.md');
                 if (snap) {
                     systemText += `\n\n[ACTIVE SCENE SNAPSHOT]\n${snap.slice(0, 1500)}`;
@@ -76,13 +90,197 @@ export function registerNovelRoutes(router) {
         }
     });
 
+    // Pack lean SFW -> NSFW handover packet using background librarian model (zero full-chat dump)
+    router.post('/novel/pack-handover', async (req, res) => {
+        try {
+            const { storyName = '', messages = [], focusCharacters = '', goal = '', windowSize = 6 } = req.body || {};
+            const baseStory = cleanStoryName(storyName || 'example-story');
+            const storyDir = resolveInside(path.join(getNovelManagerRoot(), 'story'), baseStory);
+            const snapshot = readStoryDoc(storyDir, 'current-state-snapshot.md', 'so-far.md');
+            const recentBeats = formatRecentBeats(messages, Math.max(1, Math.min(12, Number(windowSize) || 6)));
+
+            const prompt = `Pack a compact, token-lean SCENE HANDOVER PACKET (max 450 words) for an isolated uncensored scene session.
+Include ONLY what is strictly needed for this single scene:
+1. **Participants & Voices:** Who is physically present right now, posture, speech cadence, boundaries.
+2. **Setting & Physical Stakes:** Exact room/weather/time/privacy constraints (who might overhear or interrupt).
+3. **Emotional Tension & Guardrails:** What each character wants, fears, or refuses right now (never leak hidden backstage spoilers unless already surfaced).
+4. **Immediate Entry Beat:** Exact line or physical moment where the scene picks up.
+
+${focusCharacters ? `FOCUS CHARACTERS: ${focusCharacters}\n` : ''}${goal ? `SCENE GOAL: ${goal}\n` : ''}
+CURRENT SNAPSHOT:
+${snapshot.slice(0, 1500)}
+
+RECENT BEATS:
+${recentBeats}`;
+
+            const result = await callTierLLM('librarian', [{ role: 'user', content: prompt }], {
+                sessionId: 'handover-packer',
+                maxTokens: 700,
+                temperature: 0.4
+            });
+            res.json({ success: true, model: result.model, handover: result.content, story: baseStory });
+        } catch (e) {
+            res.status(e.status || 500).json({ error: String(e.message || e) });
+        }
+    });
+
+    // Generate SFW emotional progression & canon delta from an NSFW scene + optionally archive explicit beats
+    router.post('/novel/return-summary', async (req, res) => {
+        try {
+            const { storyName = '', messages = [], windowSize = 12, saveExplicit = true } = req.body || {};
+            const recentBeats = formatRecentBeats(messages, Math.max(2, Math.min(30, Number(windowSize) || 12)));
+            if (!recentBeats) return res.status(400).json({ error: 'No scene messages to summarize' });
+
+            let savedPath = null;
+            if (saveExplicit && storyName) {
+                const baseStory = cleanStoryName(storyName);
+                const nsfwDir = resolveInside(path.join(getNovelManagerRoot(), 'story', baseStory, 'chapters'), 'nsfw-scenes');
+                fs.mkdirSync(nsfwDir, { recursive: true });
+                const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 16);
+                savedPath = resolveInside(nsfwDir, `nsfw-${stamp}.md`);
+                fs.writeFileSync(savedPath, `# Isolated Explicit Scene (${baseStory} — ${stamp})\n\n${recentBeats}\n`, 'utf8');
+            }
+
+            const prompt = `Read the isolated scene below and produce a strictly SFW, non-explicit **Canon & Emotional Progression Delta** (max 220 words) so the main SFW story model can continue seamlessly without reading explicit prose or triggering content filters.
+Output strictly in this format:
+[NSFW SCENE DELTA — SFW SUMMARY]
+- **Emotional & Relationship Shift:** (trust, tension, vulnerability, power balance, unspoken feelings)
+- **Canon Facts & Physical State:** (injuries, promises, items exchanged, secrets revealed, time elapsed)
+- **Exit State:** (where characters stand, what they say/do next as the scene transitions back)
+
+SCENE:
+${recentBeats}`;
+
+            const result = await callTierLLM('nsfw', [{ role: 'user', content: prompt }], {
+                sessionId: 'nsfw-return-summary',
+                maxTokens: 450,
+                temperature: 0.3
+            });
+
+            res.json({ success: true, model: result.model, sfw_summary: result.content, archived_path: savedPath });
+        } catch (e) {
+            res.status(e.status || 500).json({ error: String(e.message || e) });
+        }
+    });
+
+    // Generate an uncensored ST Character Card V2 from any established anime/manga/movie/book
+    router.post('/novel/media-sheet', async (req, res) => {
+        try {
+            const { sourceTitle, characterName, toneNotes = '', saveToCharacters = false } = req.body || {};
+            if (!sourceTitle || !characterName) {
+                return res.status(400).json({ error: 'Provide sourceTitle and characterName' });
+            }
+
+            const prompt = `Create a SillyTavern Character Card V2 JSON object for **${characterName}** from **${sourceTitle}** for uncensored adult roleplay.
+${toneNotes ? `Additional preferences/tone: ${toneNotes}\n` : ''}
+Return ONLY valid JSON with keys: "name", "description", "personality", "scenario", "first_mes", "mes_example", "system_prompt". Keep voice authentic, psychologically grounded, and uncensored.`;
+
+            const result = await callTierLLM('nsfw', [{ role: 'user', content: prompt }], {
+                sessionId: 'media-sheet-builder',
+                maxTokens: 1600,
+                temperature: 0.7
+            });
+
+            let savedFile = null;
+            if (saveToCharacters) {
+                try {
+                    const rawMatch = result.content.match(/\{[\s\S]*\}/);
+                    const parsed = JSON.parse(rawMatch ? rawMatch[0] : result.content);
+                    const cardName = String(parsed.name || characterName).trim();
+                    const cardObj = {
+                        spec: 'chara_card_v2',
+                        spec_version: '2.0',
+                        name: cardName,
+                        description: parsed.description || '',
+                        personality: parsed.personality || '',
+                        scenario: parsed.scenario || '',
+                        first_mes: parsed.first_mes || `*${cardName} enters the scene.*`,
+                        mes_example: parsed.mes_example || '',
+                        system_prompt: parsed.system_prompt || '',
+                        tags: ['nsfw', 'media-import', sourceTitle],
+                        data: {
+                            name: cardName,
+                            description: parsed.description || '',
+                            personality: parsed.personality || '',
+                            scenario: parsed.scenario || '',
+                            first_mes: parsed.first_mes || `*${cardName} enters the scene.*`,
+                            mes_example: parsed.mes_example || '',
+                            system_prompt: parsed.system_prompt || ''
+                        }
+                    };
+                    const slug = cardName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'custom-card';
+                    const outDir = path.join(DATA_DIR, 'characters');
+                    fs.mkdirSync(outDir, { recursive: true });
+                    savedFile = resolveInside(outDir, `${slug}.json`);
+                    fs.writeFileSync(savedFile, JSON.stringify(cardObj, null, 4), 'utf8');
+                } catch (_) {}
+            }
+
+            res.json({ success: true, model: result.model, sheet: result.content, saved_file: savedFile });
+        } catch (e) {
+            res.status(e.status || 500).json({ error: String(e.message || e) });
+        }
+    });
+
+    // NanoGPT async video generation (initiate + poll)
+    router.post('/novel/generate-video', async (req, res) => {
+        try {
+            const key = getNanoGptKey();
+            if (!key) return res.status(400).json({ error: 'NanoGPT API key not configured' });
+
+            const { model, prompt, duration, aspect_ratio, image_url } = req.body || {};
+            const tiers = loadTiers();
+            const chosenModel = model || tiers.tiers?.nsfw?.video_model;
+            if (!chosenModel || !prompt) {
+                return res.status(400).json({ error: 'Provide video model and prompt' });
+            }
+
+            const payload = { model: chosenModel, prompt };
+            if (duration) payload.duration = duration;
+            if (aspect_ratio) payload.aspect_ratio = aspect_ratio;
+            if (image_url) payload.image_url = image_url;
+
+            const upstream = await fetch('https://nano-gpt.com/api/generate-video', {
+                method: 'POST',
+                headers: { 'x-api-key': key, 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+                signal: AbortSignal.timeout(15000)
+            });
+            const data = await upstream.json();
+            if (!upstream.ok) return res.status(upstream.status).json({ error: data });
+            res.json({ success: true, model: chosenModel, ...data });
+        } catch (e) {
+            res.status(500).json({ error: String(e.message || e) });
+        }
+    });
+
+    router.get('/novel/video-status', async (req, res) => {
+        try {
+            const key = getNanoGptKey();
+            if (!key) return res.status(400).json({ error: 'NanoGPT API key not configured' });
+            const { runId, model } = req.query || {};
+            if (!runId) return res.status(400).json({ error: 'Missing runId' });
+
+            const qs = new URLSearchParams({ runId: String(runId) });
+            if (model) qs.set('model', String(model));
+            const upstream = await fetch(`https://nano-gpt.com/api/generate-video/status?${qs.toString()}`, {
+                headers: { 'x-api-key': key, Accept: 'application/json' },
+                signal: AbortSignal.timeout(10000)
+            });
+            const data = await upstream.json();
+            res.status(upstream.ok ? 200 : upstream.status).json(data);
+        } catch (e) {
+            res.status(500).json({ error: String(e.message || e) });
+        }
+    });
+
     // Tick Off-Screen World (uses dynamic librarian tier)
     router.post('/novel/tick-clocks', async (req, res) => {
         try {
             const { storyName, recentBeats = '' } = req.body || {};
             if (!storyName) return res.status(400).json({ error: 'Missing storyName' });
 
-            const storyDir = resolveInside(path.join(getNovelManagerRoot(), 'story'), safeName(storyName));
+            const storyDir = resolveInside(path.join(getNovelManagerRoot(), 'story'), cleanStoryName(storyName));
             const backstage = readStoryDoc(storyDir, 'secret-plots-and-offscreen-world.md', 'backstage.md');
             const snapshot = readStoryDoc(storyDir, 'current-state-snapshot.md', 'so-far.md');
 
@@ -127,7 +325,7 @@ Provide your proposed updates clearly with a 'Proposed Changes' section ready fo
                 return res.status(400).json({ error: 'Missing required parameters' });
             }
 
-            const cleanStory = safeName(storyName);
+            const cleanStory = cleanStoryName(storyName);
             const cleanChapter = safeName(chapterId).replace(/\.md$/i, '');
             const cleanChar = interludeCharacter ? safeName(interludeCharacter).replace(/\s+/g, '-').toLowerCase() : '';
 
@@ -169,7 +367,7 @@ ${beats}`;
             if (!storyName) return res.status(400).json({ error: 'Missing storyName' });
 
             const nmRoot = getNovelManagerRoot();
-            const cleanStory = safeName(storyName);
+            const cleanStory = cleanStoryName(storyName);
             const storyDir = resolveInside(path.join(nmRoot, 'story'), cleanStory);
 
             let draftText = chapterDraft || '';
@@ -220,7 +418,7 @@ ${draftText}`;
 
             let resolvedChapter;
             if (storyName && chapterFile) {
-                resolvedChapter = resolveInside(path.join(storiesRoot, safeName(storyName), 'chapters'), safeName(chapterFile));
+                resolvedChapter = resolveInside(path.join(storiesRoot, cleanStoryName(storyName), 'chapters'), safeName(chapterFile));
             } else if (chapterPath) {
                 resolvedChapter = resolveInside(storiesRoot, path.relative(storiesRoot, path.resolve(chapterPath)));
             } else {

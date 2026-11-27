@@ -65,7 +65,8 @@ $pathsObj = @{
     st_root = $StRoot
     user = $User
 } | ConvertTo-Json -Depth 3
-$pathsObj | Set-Content -Path $pathsDst -Encoding UTF8
+# Write UTF-8 without BOM to avoid Node JSON.parse failures
+[System.IO.File]::WriteAllText($pathsDst, $pathsObj, [System.Text.UTF8Encoding]::new($false))
 Write-Host "  [OK] Portable paths config written -> $pathsDst" -ForegroundColor Green
 
 # 6. Global CLI Wrapper (st-cli.cmd)

@@ -2,7 +2,7 @@ import json
 import urllib.error
 from .csrf import STHttpClient
 
-DEFAULT_BRIDGE_URL = "http://127.0.0.1:8000"
+DEFAULT_BRIDGE_URL = "http://127.0.0.1:8005"
 
 
 def get_bridge_status(base_url: str = DEFAULT_BRIDGE_URL) -> dict:

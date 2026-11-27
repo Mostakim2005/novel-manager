@@ -9,6 +9,9 @@ The human plays the primary protagonist and directs occasional secondary points 
 > **1-Line Summary:** These are the capabilities that define the current engine version.
 
 - [x] Phase A (Play): short scene-by-scene roleplay with strict third-person limited POV.
+- [x] Two-Mode SFW + NSFW Handover Loop: SFW main story runs on CLIProxy (`Tier-SFW`); explicit scenes pack a lean handover into isolated `<story>-nsfw` cards on NanoGPT (`NanoGPT-NSFW`), archive explicit prose separately, and return a strictly SFW emotional-progression delta.
+- [x] Token-lean Lorebook Sync: `st-cli novel sync` (`novel_sync.py`) keeps only `arc*` and the latest chapter summary `constant: true`, triggering older summaries, cast, and factions on demand.
+- [x] NanoGPT Uncensored Media & Sheet Builder: native ST image generation, async video helper (`/novel/generate-video`), and `NSFW-Media-Sheet-Builder` card generation for established franchises.
 - [x] Phase B (Compile): played beats stitched into a chapter, with canon files updated in the same pass.
 - [x] Phase C (Reader audit): isolated audit chat using `reader.md`, followed by human-led triage.
 - [x] Phase D (Lock): sign-off, chapter summary, and arc compression every 5–6 chapters.

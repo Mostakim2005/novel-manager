@@ -63,7 +63,7 @@ def main():
     common.add_argument("--json", action="store_true", help="Output results in machine-readable JSON format.")
     common.add_argument("--st-root", default=DEFAULT_ST_ROOT, help="SillyTavern root directory (default: E:\\SillyTavern).")
     common.add_argument("--user", default=DEFAULT_USER, help="SillyTavern user folder (default: default-user).")
-    common.add_argument("--url", default=DEFAULT_BRIDGE_URL, help="SillyTavern bridge URL (default: http://127.0.0.1:8000).")
+    common.add_argument("--url", default=DEFAULT_BRIDGE_URL, help="SillyTavern bridge URL (default: http://127.0.0.1:8005).")
 
     parser = argparse.ArgumentParser(
         prog="st-cli",
@@ -114,7 +114,7 @@ def main():
     p_models.add_argument("tier_action", nargs="?", choices=["list", "set"], help="Tier action: list or set.")
     p_models.add_argument("tier_name", nargs="?", choices=["workhorse", "prose", "nsfw", "librarian"], help="Target tier name.")
     p_models.add_argument("model_id", nargs="?", help="Model ID to assign.")
-    p_models.add_argument("--gateway", default=None, help="Gateway name (cliproxy or groq).")
+    p_models.add_argument("--gateway", default=None, help="Gateway name (cliproxy, nanogpt, or groq).")
     p_models.add_argument("--detour-msgs", type=int, default=None, help="Default detour message window size.")
 
     # Subcommand: novel

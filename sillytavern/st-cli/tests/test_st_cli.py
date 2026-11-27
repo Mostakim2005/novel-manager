@@ -160,6 +160,22 @@ class TestSTCli(unittest.TestCase):
             s["extension_settings"]["SillyTavern-WorldInfoLocks"]["characterLocks"]["example-story"],
             ["example-story-canon"],
         )
+        self.assertEqual(
+            s["extension_settings"]["SillyTavern-CharacterLocks"]["characterLocks"]["example-story-nsfw"]["connectionProfile"],
+            "NanoGPT-NSFW",
+        )
+        self.assertTrue(os.path.isfile(res["nsfw_character_card"]))
+
+    def test_novel_sync_keeps_only_arc_and_latest_chapter_summary_constant(self):
+        from st_cli import novel_sync
+        res = novel_sync.sync_story("iron-and-blood", st_root=self.test_dir, user="test-user")
+        self.assertTrue(res["success"])
+        with open(res["lorebook"], "r", encoding="utf-8") as f:
+            lore = json.load(f)
+        by_comment = {e["comment"]: e for e in lore["entries"].values()}
+        self.assertFalse(by_comment["Summary: ch01-summary.md"]["constant"])
+        self.assertFalse(by_comment["Summary: ch02-summary.md"]["constant"])
+        self.assertTrue(by_comment["Summary: ch03-summary.md"]["constant"])
 
     def test_csrf_client_initialization(self):
         from st_cli.csrf import STHttpClient

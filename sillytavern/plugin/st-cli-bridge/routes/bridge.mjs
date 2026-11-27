@@ -7,12 +7,48 @@ import {
     loadTiers,
     saveTiers,
     getGroqKey,
+    getNanoGptKey,
     safeName
 } from '../lib/config.mjs';
+import { fetchNanoGptUncensoredCatalog } from '../lib/llm.mjs';
 
 const pendingCommands = [];
 const commandResolvers = new Map();
 let commandSeq = 0;
+
+function upsertProfileInSettings(settings, profileName, tierCfg, model) {
+    if (!settings.extension_settings) settings.extension_settings = {};
+    if (!settings.extension_settings.connectionManager) {
+        settings.extension_settings.connectionManager = { profiles: [] };
+    }
+    const cm = settings.extension_settings.connectionManager;
+    if (!Array.isArray(cm.profiles)) cm.profiles = [];
+
+    const gateway = tierCfg?.gateway || 'cliproxy';
+    const apiType = gateway === 'nanogpt' ? 'nanogpt' : (gateway === 'groq' ? 'groq' : 'openai');
+    const customUrl = gateway === 'cliproxy' ? 'http://127.0.0.1:8317/v1' : undefined;
+    const presetName = gateway === 'nanogpt' ? 'NanoGPT - Uncensored NSFW' : 'SFW - Political Realism';
+
+    let prof = cm.profiles.find(p => p.name === profileName);
+    if (!prof) {
+        prof = {
+            id: profileName.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+            name: profileName,
+            mode: 'cc',
+            api: apiType,
+            model,
+            preset: presetName
+        };
+        if (customUrl) prof.custom_url = customUrl;
+        cm.profiles.push(prof);
+    } else {
+        prof.api = apiType;
+        prof.model = model;
+        if (!prof.preset) prof.preset = presetName;
+        if (customUrl) prof.custom_url = customUrl;
+        else delete prof.custom_url;
+    }
+}
 
 export function registerBridgeRoutes(router, pluginInfo) {
     router.post('/command', (req, res) => {
@@ -60,6 +96,7 @@ export function registerBridgeRoutes(router, pluginInfo) {
             plugin: pluginInfo.id,
             st_root: ST_ROOT,
             novel_manager_root: getNovelManagerRoot(),
+            nanogpt_configured: Boolean(getNanoGptKey()),
             queue_length: pendingCommands.length
         });
     });
@@ -151,7 +188,7 @@ export function registerBridgeRoutes(router, pluginInfo) {
     router.get('/models/discover', async (_req, res) => {
         try {
             const tiers = loadTiers();
-            const results = { cliproxy: [], groq: [], tiers: tiers.tiers };
+            const results = { cliproxy: [], nanogpt_uncensored: [], nanogpt_image: [], nanogpt_video: [], groq: [], tiers: tiers.tiers };
 
             try {
                 const cpaUrl = tiers.gateways?.cliproxy?.base_url || 'http://127.0.0.1:8317/v1';
@@ -162,6 +199,18 @@ export function registerBridgeRoutes(router, pluginInfo) {
                 }
             } catch (err) {
                 results.cliproxy_error = String(err.message || err);
+            }
+
+            try {
+                const catalog = await fetchNanoGptUncensoredCatalog();
+                if (catalog.configured) {
+                    results.nanogpt_uncensored = catalog.text.map(m => m.id);
+                    results.nanogpt_image = catalog.image.map(m => m.id);
+                    results.nanogpt_video = catalog.video.map(m => m.id);
+                    results.nanogpt_details = catalog;
+                }
+            } catch (err) {
+                results.nanogpt_error = String(err.message || err);
             }
 
             try {
@@ -188,6 +237,15 @@ export function registerBridgeRoutes(router, pluginInfo) {
         }
     });
 
+    router.get('/models/nanogpt/uncensored', async (_req, res) => {
+        try {
+            const catalog = await fetchNanoGptUncensoredCatalog();
+            res.json({ success: true, ...catalog });
+        } catch (e) {
+            res.status(500).json({ error: String(e.message || e) });
+        }
+    });
+
     router.get('/tiers', (_req, res) => {
         res.json(loadTiers());
     });
@@ -208,18 +266,7 @@ export function registerBridgeRoutes(router, pluginInfo) {
             const settingsPath = path.join(DATA_DIR, 'settings.json');
             if (fs.existsSync(settingsPath)) {
                 const settings = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
-                if (!settings.extension_settings) settings.extension_settings = {};
-                if (!settings.extension_settings.connectionManager) {
-                    settings.extension_settings.connectionManager = { profiles: [] };
-                }
-                const cm = settings.extension_settings.connectionManager;
-                const profileName = tiers.tiers[tier].profile;
-                let prof = (cm.profiles || []).find(p => p.name === profileName);
-                if (!prof) {
-                    cm.profiles.push({ name: profileName, api: 'openai', model, preset: 'Default' });
-                } else {
-                    prof.model = model;
-                }
+                upsertProfileInSettings(settings, tiers.tiers[tier].profile, tiers.tiers[tier], model);
                 const tmp = `${settingsPath}.tmp.${process.pid}`;
                 fs.writeFileSync(tmp, JSON.stringify(settings, null, 4), 'utf8');
                 fs.renameSync(tmp, settingsPath);

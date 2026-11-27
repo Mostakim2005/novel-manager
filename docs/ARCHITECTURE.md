@@ -30,21 +30,26 @@ flowchart TD
   classDef audit fill:#2e3440,stroke:#d08770,stroke-width:2px,color:#eceff4;
 
   Human["Human Play / Dictation"]:::human
-  Narrator["Scene Narrator (Workhorse)"]:::narrator
-  Detour["Scoped Detour (Prose Boost / NSFW)"]:::detour
+  Narrator["SFW Story Mode (Tier-SFW / CLIProxy)"]:::narrator
+  Handover["Pack Lean Handover (Librarian)"]:::detour
+  NSFW["NSFW Mode (<story>-nsfw / NanoGPT Uncensored)"]:::detour
+  ReturnDelta["NSFW -> SFW Emotional Delta + Archive"]:::detour
   Compile["Phase B: Chapter Compiler"]:::compiler
   Audit["Phase C: Blind Reader Audit"]:::audit
   Lock["Phase D: Canon Lock & Sync"]:::human
 
   Human -->|Phase A Direct Turn| Narrator
-  Human -.->|Shift Mid-Chat (Last N Turns)| Detour
-  Detour -.->|Return Output to Chat| Human
+  Narrator -->|Explicit Scene Needed| Handover
+  Handover -->|450-Word Packet| NSFW
+  NSFW -->|SFW Delta Only| ReturnDelta
+  ReturnDelta -->|Resume Clean Canon| Narrator
   Narrator -->|Export Played Beats| Compile
   Compile -->|Draft chXX / chXX.5| Audit
   Audit -->|Triage & Lint| Lock
 ```
 
-- **Phase A (Play):** Zero middleman live roleplay in SillyTavern. Scoped Detours (`POST /novel/detour`) send only the last 6–8 turns to specialized models (`Sonnet 5.5` or `Groq 120B/70B`) without dumping full chat history.
+- **Phase A (Play & 2-Mode Handover):** Zero-middleman live roleplay in SillyTavern (`http://127.0.0.1:8005`). The main story card (`<story>`) stays locked via `CharacterLocks` to `Tier-SFW` + `<story>-canon` (only `arc*` and latest chapter summary `constant: true`). Explicit scenes route through `POST /novel/pack-handover` into `<story>-nsfw` (`NanoGPT-NSFW` uncensored), archive explicit beats under `chapters/nsfw-scenes/`, and return an SFW delta via `POST /novel/return-summary`.
+- **Two-Account Isolation:** `default-user` (`Novel`) hosts `Novel Manager` co-authoring; `sfw-nsfw-novel` (`SFW & NSFW Novel`) is an isolated passwordless ST account with `novel-manager-st` disabled for private SFW/NSFW & media cards.
 - **Phase B (Compile):** Compile beats into integer chapters (`ch01.md`) or companion `.5` interludes (`ch01.5-interlude-<name>.md`).
 - **Phase C (Audit):** Zero-context Blind Reader Audit (`reader.md` on isolated `X-Session-ID`) + `prose_lint.py`.
 - **Phase D (Lock & Sync):** Update `summaries/` and `session-status.md`, then run `st-cli novel sync <story>`.
