@@ -3,6 +3,14 @@ import { executeSlashCommandsWithOptions } from '../../../slash-commands.js';
 
 let lastDraftImageDataUrl = '';
 
+function applyUiMode(mode) {
+    const isBasic = mode !== 'advanced';
+    document.body.classList.toggle('nm-basic-mode', isBasic);
+    localStorage.setItem('ngm_ui_mode', isBasic ? 'basic' : 'advanced');
+    const btn = document.getElementById('ngm-btn-ui-mode');
+    if (btn) btn.textContent = isBasic ? 'Mode: Basic' : 'Mode: Advanced';
+}
+
 function apiHeaders(isJson = true) {
     return isJson
         ? { ...getRequestHeaders(), 'Content-Type': 'application/json' }
@@ -22,6 +30,8 @@ function injectPromptStrip() {
         <button type="button" class="ngm-btn" id="ngm-btn-sfw-out" title="Ask NSFW model for a non-explicit SFW summary to paste back into SFW Co-Author">SFW Return Summary</button>
         <button type="button" class="ngm-btn" id="ngm-btn-img-prompt" title="Ask NSFW model to write an image generation prompt from the current scene">Scene &rarr; Image Prompt</button>
         <button type="button" class="ngm-btn" id="ngm-btn-vid-prompt" title="Ask NSFW model to write a short motion prompt for image-to-video">Scene &rarr; Video Prompt</button>
+        <button type="button" class="ngm-btn" id="ngm-btn-web-lookup" title="Free local DuckDuckGo search or URL scrape into chat input (zero paid search API)">Free Web Lookup</button>
+        <button type="button" class="ngm-btn" id="ngm-btn-ui-mode" title="Toggle Basic (clean) vs Advanced (all ST drawers)">Mode: Basic</button>
     `;
     form.insertBefore(strip, form.firstChild);
 
@@ -46,10 +56,37 @@ function injectPromptStrip() {
     });
 
     strip.querySelector('#ngm-btn-vid-prompt').addEventListener('click', async () => {
-        const prompt = '[OOC / SYSTEM TASK: Write ONE concise 5-second image-to-video motion prompt (subtle camera move + subject motion + lighting/atmosphere, max 50 words) animating the current scene for Wan/LTX/Seedance video models. Output ONLY the prompt.]';
+        const prompt = '[OOC / SYSTEM TASK: Write ONE concise 5-second image-to-video motion prompt (subtle camera move + subject motion + lighting, max 50 words) animating the current scene for Wan/LTX/Seedance video models. Output ONLY the prompt.]';
         await executeSlashCommandsWithOptions(`/send ${prompt}`);
         await executeSlashCommandsWithOptions('/trigger');
     });
+
+    strip.querySelector('#ngm-btn-web-lookup').addEventListener('click', async () => {
+        const input = window.prompt('Enter a URL to scrape OR a search query (runs locally via Python, free):');
+        if (!input) return;
+        const isUrl = /^https?:\/\//i.test(input.trim());
+        const res = await fetch('/api/plugins/st-cli-bridge/media/web-lookup', {
+            method: 'POST',
+            headers: apiHeaders(true),
+            body: JSON.stringify(isUrl ? { url: input.trim() } : { query: input.trim() })
+        });
+        const data = await res.json();
+        if (!res.ok) return alert(`Web Lookup failed: ${JSON.stringify(data.error || data)}`);
+        const box = document.getElementById('send_textarea');
+        if (!box) return;
+        if (data.content) {
+            box.value = `[WEB REFERENCE: ${data.title || input}]\n${data.content}\n\nUse this reference cleanly:`;
+        } else if (Array.isArray(data.results)) {
+            const lines = data.results.map(r => `- **${r.title}** (${r.url}): ${r.snippet}`).join('\n');
+            box.value = `[WEB SEARCH RESULTS: ${input}]\n${lines}\n\nUse these details cleanly:`;
+        }
+    });
+
+    strip.querySelector('#ngm-btn-ui-mode').addEventListener('click', () => {
+        const next = document.body.classList.contains('nm-basic-mode') ? 'advanced' : 'basic';
+        applyUiMode(next);
+    });
+    applyUiMode(localStorage.getItem('ngm_ui_mode') || 'basic');
 }
 
 function initStudioDrawer() {

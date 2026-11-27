@@ -40,3 +40,11 @@
 }
 .ngm-textarea { width: 100%; min-height: 68px; }
 .ngm-preview img, .ngm-preview video { max-width: 100%; border-radius: 6px; margin-top: 8px; }
+
+/* Basic Mode: Hide advanced SillyTavern clutter drawers cleanly */
+body.nm-basic-mode #ai-config-button,
+body.nm-basic-mode #advanced-formatting-button,
+body.nm-basic-mode #backgrounds-button,
+body.nm-basic-mode #WI-SP-button {
+    display: none !important;
+}

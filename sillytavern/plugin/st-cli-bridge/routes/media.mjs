@@ -1,6 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { getNanoGptKey, ST_ROOT } from '../lib/config.mjs';
+
+const execFileAsync = promisify(execFile);
+const PYTHON_EXE = fs.existsSync('C:\\Users\\kazir\\AppData\\Local\\Python\\pythoncore-3.15-64\\python.exe')
+    ? 'C:\\Users\\kazir\\AppData\\Local\\Python\\pythoncore-3.15-64\\python.exe'
+    : 'python';
 
 function resolveUserKey(req) {
     const userDir = req?.user?.directories?.root;
@@ -128,6 +135,65 @@ export function registerMediaRoutes(router) {
             });
             const data = await upstream.json();
             res.status(upstream.ok ? 200 : upstream.status).json(data);
+        } catch (e) {
+            res.status(500).json({ error: String(e.message || e) });
+        }
+    });
+
+    // Free, stateless local web search & URL scraping (uses local Python httpx/bs4; zero paid API cost, never logged)
+    router.post('/media/web-lookup', async (req, res) => {
+        try {
+            const { query = '', url = '', maxChars = 4500 } = req.body || {};
+            const targetUrl = String(url || '').trim();
+            const searchQuery = String(query || '').trim();
+            if (!targetUrl && !searchQuery) {
+                return res.status(400).json({ error: 'Provide either a URL to scrape or a search query.' });
+            }
+
+            const pyScript = `
+import json, re, sys, urllib.parse
+import httpx
+from bs4 import BeautifulSoup
+
+mode = sys.argv[1]
+arg = sys.argv[2]
+limit = int(sys.argv[3])
+headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36"}
+
+with httpx.Client(follow_redirects=True, timeout=15.0, headers=headers) as client:
+    if mode == "url":
+        r = client.get(arg)
+        r.raise_for_status()
+        soup = BeautifulSoup(r.text, "html.parser")
+        for tag in soup(["script", "style", "nav", "footer", "header", "noscript", "aside"]):
+            tag.decompose()
+        title = soup.title.get_text(" ", strip=True) if soup.title else arg
+        text = re.sub(r"\\s+", " ", soup.get_text(" ", strip=True)).strip()
+        print(json.dumps({"title": title, "content": text[:limit]}, ensure_ascii=False))
+    else:
+        q = urllib.parse.quote_plus(arg)
+        r = client.get(f"https://html.duckduckgo.com/html/?q={q}")
+        r.raise_for_status()
+        soup = BeautifulSoup(r.text, "html.parser")
+        results = []
+        for res_el in soup.select(".result")[:6]:
+            a = res_el.select_one(".result__a")
+            sn = res_el.select_one(".result__snippet")
+            if a:
+                results.append({
+                    "title": a.get_text(" ", strip=True),
+                    "url": a.get("href", ""),
+                    "snippet": sn.get_text(" ", strip=True) if sn else ""
+                })
+        print(json.dumps({"results": results}, ensure_ascii=False))
+`;
+            const mode = targetUrl ? 'url' : 'search';
+            const arg = targetUrl || searchQuery;
+            const capped = Math.max(500, Math.min(8000, Number(maxChars) || 4500));
+            const { stdout } = await execFileAsync(PYTHON_EXE, ['-c', pyScript, mode, arg, String(capped)], {
+                timeout: 20000
+            });
+            res.json({ success: true, mode, ...JSON.parse(stdout || '{}') });
         } catch (e) {
             res.status(500).json({ error: String(e.message || e) });
         }

@@ -5,6 +5,17 @@ import { executeSlashCommandsWithOptions } from '../../../slash-commands.js';
 let currentWindowSize = 6;
 let cachedModels = [];
 
+function applyUiMode(mode) {
+    const isBasic = mode !== 'advanced';
+    document.body.classList.toggle('nm-basic-mode', isBasic);
+    localStorage.setItem('nm_ui_mode', isBasic ? 'basic' : 'advanced');
+    const btn = document.getElementById('nm-btn-ui-mode');
+    if (btn) {
+        btn.textContent = isBasic ? 'Mode: Basic' : 'Mode: Advanced';
+        btn.classList.toggle('active', !isBasic);
+    }
+}
+
 function getActiveStoryName(context) {
     const charObj = context?.characters?.[context?.characterId];
     return (charObj?.name || context?.name2 || 'example-story').trim();
@@ -108,6 +119,7 @@ function injectChatbarStrip() {
         <button type="button" class="nm-btn" id="nm-btn-sonnet" title="Switch to Sonnet 5.5 - Medium">Sonnet Med</button>
         <button type="button" class="nm-btn nm-btn-prose" id="nm-btn-handover" title="Pack lean handover to copy into your isolated NSFW account">Pack Handover &rarr; NSFW</button>
         <button type="button" class="nm-btn" id="nm-btn-return" title="Paste SFW summary returned from NSFW account">Paste SFW Return</button>
+        <button type="button" class="nm-btn" id="nm-btn-ui-mode" title="Toggle Basic (clean) vs Advanced (all ST drawers)">Mode: Basic</button>
         <span style="margin-left: auto; display: flex; align-items: center; gap: 4px;">
             <label for="nm-window-select" style="font-size: 0.74rem; color: #88c0d0;">Window:</label>
             <select class="nm-select" id="nm-window-select">
@@ -127,6 +139,11 @@ function injectChatbarStrip() {
     strip.querySelector('#nm-btn-sonnet').addEventListener('click', () => executeSlashCommandsWithOptions('/profile Sonnet 5.5 - Medium'));
     strip.querySelector('#nm-btn-handover').addEventListener('click', packHandoverForNsfwAccount);
     strip.querySelector('#nm-btn-return').addEventListener('click', pasteSfwReturnDelta);
+    strip.querySelector('#nm-btn-ui-mode').addEventListener('click', () => {
+        const next = document.body.classList.contains('nm-basic-mode') ? 'advanced' : 'basic';
+        applyUiMode(next);
+    });
+    applyUiMode(localStorage.getItem('nm_ui_mode') || 'basic');
 }
 
 async function refreshChaptersDropdown() {

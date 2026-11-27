@@ -119,6 +119,14 @@
     color: #eceff4;
 }
 
+/* Basic Mode: Hide advanced SillyTavern clutter drawers cleanly */
+body.nm-basic-mode #ai-config-button,
+body.nm-basic-mode #advanced-formatting-button,
+body.nm-basic-mode #backgrounds-button,
+body.nm-basic-mode #WI-SP-button {
+    display: none !important;
+}
+
 .nm-modal-body {
     flex: 1;
     overflow-y: auto;
