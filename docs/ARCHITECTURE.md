@@ -61,3 +61,9 @@ flowchart TD
 - **New story:** follow `new-premise-and-tone.md`; copy the layout from `story/example-story/` and never edit the blueprint.
 - **Model Tiers:** configure `workhorse`, `prose`, `nsfw`, or `librarian` in `sillytavern/config-templates/model-tiers.json` or swap live via `st-cli models tier set`.
 - **Deploy to SillyTavern:** run `.\sillytavern\sync-to-st.ps1 -StRoot "E:\SillyTavern"`.
+
+## [TYPE: Planned-Harness-Architecture] | Aliases: agentic novel harness, two-pass chapter pipeline, hybrid storage
+> **1-Line Summary:** Target evolution unifying an Otaku-style editorial Web UI, hybrid SQLite+Markdown auto-resolving storage, a Two-Pass Chapter-Wise SFW multi-agent loop, and turn-by-turn NSFW + Media generation.
+
+- **Full Specification & Handover:** See `docs/Agentic Novel Harness.md` (`[TYPE: Handover-Executive-Summary]`, `[TYPE: Hybrid-Structured-Storage]`, `[TYPE: Two-Track-Middle-Brain]`, `[TYPE: Top-Layer-UI-And-Telemetry]`).
+- **Key Track Split:** SFW mode evolves from turn-by-turn chat into a **Two-Pass Chapter-Wise Multi-Agent Loop** (Mixed Intake → Trial Run + Read-Only Character/Faction Pushback → Human Modification → Final Actor Commitments & Prose → Blind Reader Chapters-Only Audit → Co-Author-Exclusive Canon Write), while **NSFW Mode** remains an isolated turn-by-turn RP + NanoGPT Image/Video pipeline bridged via lean handovers.

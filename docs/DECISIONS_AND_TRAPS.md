@@ -43,6 +43,16 @@ Separating ST `data/<handle>/` directories keeps private solo chats, cards, and 
 
 Separating server plugin into modular route handlers (`routes/bridge.mjs`, `routes/novel.mjs`, `lib/llm.mjs`, `lib/config.mjs`) ensures cleaner path guards and isolation, while st-cli's `STHttpClient` manages session cookies and CSRF tokens automatically for direct API interaction. `[DECIDED BY: AGENT]`
 
+### [TYPE: Decision-Chapter-TwoPass-SFW-Vs-Turn-NSFW] | Aliases: agentic novel harness, chapter pipeline, character agency, exclusive write gate
+> **1-Line Summary:** Run SFW novel creation as a Two-Pass Chapter-Wise Multi-Agent loop with Co-Author-only write access, keeping turn-by-turn RP strictly for isolated NSFW mode.
+
+In SFW storytelling, running multi-agent turns per chat message hurts pacing and burns tokens. Instead, the author supplies a chapter-level mixed dictation dump -> Intake Router separates canon facts from verbatim creative beats -> Pass 1 runs a chapter trial with read-only Character/Faction realism pushback -> Human + Co-Author modify -> Pass 2 locks final character dialogue/moves and prose -> Blind Reader audits chapters only (zero lore/secrets) -> only the Main Co-Author commits approved backstage updates to hybrid SQLite+Markdown storage. See `docs/Agentic Novel Harness.md`. `[DECIDED BY: HUMAN]`
+
+### [TYPE: Decision-Hybrid-Structured-Storage] | Aliases: sqlite fts5, auto context injection, lore graph
+> **1-Line Summary:** Back Markdown chapters and story bibles with a structured SQLite + FTS5 + JSON index for automatic visibility-filtered context injection.
+
+Reading full Markdown files on every call wastes tokens and risks leaking hidden plots. Tagging structured lore/character/faction records with `visibility`, `status` (alive/dead/new), `faction_links`, and Lorebook-style keyword triggers lets the harness automatically inject relevant public, faction, and known-secret slices per agent without scanning entire files. `[DECIDED BY: HUMAN]`
+
 ## [TYPE: Engineering-Traps] | Aliases: landmines, gotchas
 > **1-Line Summary:** Hard-won lessons and traps in local Windows execution and SillyTavern automation.
 
