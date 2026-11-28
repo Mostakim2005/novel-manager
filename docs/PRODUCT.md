@@ -27,7 +27,7 @@ The human plays the primary protagonist and directs occasional secondary points 
 - Optional chapter-level word-count targets, set per story rather than hard-coded in the engine.
 - A helper for rebuilding `current-state-snapshot.md` from locked chapters, always requiring human review before writing.
 - Example packs for additional genres, added as files under `examples/` rather than as new rules.
-- Unified Multi-Mode Agentic Novel Harness & Otaku-style editorial Web UI (`docs/Agentic Novel Harness.md` — `[TYPE: Handover-Executive-Summary]`, `[TYPE: Two-Track-Middle-Brain]`, `[TYPE: Top-Layer-UI-And-Telemetry]`).
+- Unified Multi-Mode Agentic Novel Harness & Otaku-style editorial Web UI (`docs/Agentic Novel Harness.md`, `docs/Agentic Novel Harness Visual Guide.md` — `[TYPE: Handover-Executive-Summary]`, `[TYPE: Two-Track-Middle-Brain]`, `[TYPE: Author-Craft-Critique]`).
 
 ## [TYPE: Non-Goals] | Aliases: scope, boundaries
 > **1-Line Summary:** The engine does not automate creative decisions or summarize chapters before they are locked.

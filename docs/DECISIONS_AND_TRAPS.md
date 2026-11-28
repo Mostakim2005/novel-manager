@@ -51,7 +51,22 @@ In SFW storytelling, running multi-agent turns per chat message hurts pacing and
 ### [TYPE: Decision-Hybrid-Structured-Storage] | Aliases: sqlite fts5, auto context injection, lore graph
 > **1-Line Summary:** Back Markdown chapters and story bibles with a structured SQLite + FTS5 + JSON index for automatic visibility-filtered context injection.
 
-Reading full Markdown files on every call wastes tokens and risks leaking hidden plots. Tagging structured lore/character/faction records with `visibility`, `status` (alive/dead/new), `faction_links`, and Lorebook-style keyword triggers lets the harness automatically inject relevant public, faction, and known-secret slices per agent without scanning entire files. `[DECIDED BY: HUMAN]`
+Reading full Markdown files on every call wastes tokens and risks leaking hidden plots. Tagging structured lore/character/faction records with `visibility`, `status` (alive/dead/stub), `faction_links`, and Lorebook-style keyword triggers lets the harness automatically inject relevant public, faction, and known-secret slices per agent without scanning entire files. `[DECIDED BY: HUMAN]`
+
+### [TYPE: Decision-Five-Lenses-And-Advisor-Only-Cast] | Aliases: flaw bias, 5th lens, advisor only, single prose voice
+> **1-Line Summary:** Make Flaw Bias & Blind Spots a mandatory 5th Lens and restrict Character/Faction Agents strictly to read-only advisors so one Main Co-Author voice writes all prose.
+
+Character/Faction Agents reason through all five lenses (Logical, Psychological, Historical, Literary, Flaw Bias & Blind Spots) and return realism feedback plus sample moves/dialogue only—never editing canon or stitching multi-LLM prose directly into chapters. One unified Main Co-Author writes the prose and holds exclusive write authority after human approval. `[DECIDED BY: HUMAN]`
+
+### [TYPE: Decision-Anti-Bloat-Firewall-And-Scalpel] | Aliases: hidden motive firewall, subtext scalpel, explanatory bloat, reader rhythm
+> **1-Line Summary:** Strip hidden motives before prose drafting, run a Subtext Scalpel cut pass, and optionally feed 1–2 locked chapter excerpts into `reader.md`.
+
+Multi-pass pipelines cause LLMs to over-explain subtext unless structurally blocked. Splitting actor outputs at a Hidden-Motive Firewall (`SURFACE_ACTION_AND_SPEECH` only to the Prose Drafter), running a ~15–20% Subtext & Bloat Scalpel before `reader.md`, and adding optional 1–2 locked chapter prose excerpts to `reader.md` eliminates subtext leakage and catches cross-chapter rhythm echoes. `[DECIDED BY: HUMAN]`
+
+### [TYPE: Decision-MidScene-Pivot-And-Canon-Snapshots] | Aliases: mits discovery, mid scene pivot, focus mode, auto stubs, snapshots
+> **1-Line Summary:** Support Mid-Scene Discovery Pivots, Focus Mode with auto 1-line stubs, and immutable Pre-Chapter Snapshots while keeping SillyTavern bridged for NSFW/Media during Phases 1–3.
+
+Allows spontaneous mid-chapter turns without throwing away Pass 1 isolation, keeps mixed dictation flowing via active Intake Routing + 1-line minor-NPC stubs (zero upfront DB prep), snapshots `canon.db` + `chapters/` before every lock for safe rewrites/branching, and prioritizes Phases 1–3 SFW/UI while keeping `E:\SillyTavern` bridged for NSFW & Media until Phase 4. See `docs/Agentic Novel Harness.md` and `docs/Agentic Novel Harness Visual Guide.md`. `[DECIDED BY: HUMAN]`
 
 ## [TYPE: Engineering-Traps] | Aliases: landmines, gotchas
 > **1-Line Summary:** Hard-won lessons and traps in local Windows execution and SillyTavern automation.

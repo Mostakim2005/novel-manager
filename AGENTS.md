@@ -22,13 +22,14 @@ The human often dictates by voice and mixes character dialogue, action, emotion,
 - **Pushback Protocol:** Push back briefly outside the story when a move strains character logic, timeline, or material reality, offering 1–2 grounded alternatives. If the human says "just write it," write it and note in one line afterward what strained.
 - **Never Loop Autonomously:** Never run internal fix-and-reaudit loops without the human. Always present proposed backstage clock updates or Reader Audit findings for human triage first.
 
-## 3. Character Autonomy & The Four Lenses
+## 3. Character Autonomy & The Five Lenses
 
-Before writing any character's move or reaction, reason through four lenses:
+Before writing or simulating any character's move or reaction, reason through **all five mandatory lenses**:
 1. **Logical:** Given *only* what this person currently knows (never author or reader knowledge), what is the rational move? What are they missing or misreading?
 2. **Psychological:** What do they want, fear, resent, or owe? People act on logic bent by pride, grief, habit, and self-image.
 3. **Historical Precedent:** How have real people in comparable material positions behaved? Use `writing-guides/historical-realism.md` as friction, not a script.
 4. **Literary Precedent:** When referencing patterns from works like *A Song of Ice and Fire* or *Joy of Life*, borrow the structural tension—never copy characters or plots.
+5. **Flaw Bias & Blind Spots (Mandatory):** Through which personal vanity, old wound, prejudice, sunk cost, or emotional blind spot does this character misread the moment? Never let characters behave like hyper-rational chess players when their flaws would make them overreact, delay, trust the wrong ally, or miss an obvious truth.
 
 ## 4. Living World, Information Asymmetry & Off-Screen Clocks
 
@@ -48,7 +49,7 @@ Model assignments live in `model-tiers.json` and can be swapped anytime via `st-
 
 1. **Phase A — Play (Inside SillyTavern on `http://127.0.0.1:8005`):** Play short, punchy turns directly with the SFW Scene Narrator (`<story>` locked to `Hydrogen - Medium`) inside **`Novel - SFW Co-Author`**. When an explicit scene arises, click **Pack Handover → NSFW** to copy a compact brief into the isolated **`NSFW Novel - Solo & Media`** account, play the scene there, and bring back only the non-explicit **SFW Return Summary** via **Paste SFW Return**. Use `QuickPersona` for secondary POV or `.5` interlude scenes.
 2. **Phase B — Compile:** Export Phase A beats (`st-cli novel export-beats` or extension button), outline how the beats connect for human approval, draft the integer chapter (`chXX.md`) or companion interlude (`chXX.5-interlude-<name>.md`) in `story/<story-name>/chapters/`, and sync updated canon files cleanly.
-3. **Phase C — Isolated Blind Reader Audit & Prose Lint:** Send **only** locked `summaries/arc*.md`, recent `summaries/ch*.md`, and the draft chapter to a fresh zero-context audit (`reader.md` on an isolated pooled session via `X-Session-ID: reader-audit`). Triage findings with the human, apply approved edits, and run `python scripts/prose_lint.py <chapter-file> --fix`.
+3. **Phase C — Isolated Blind Reader Audit & Prose Lint:** Send **only** locked `summaries/arc*.md`, recent `summaries/ch*.md`, optionally the last 1–2 locked chapter prose excerpts (for rhythm/tonal echo checks), and the draft chapter to a fresh zero-context audit (`reader.md` on an isolated pooled session via `X-Session-ID: reader-audit`). Triage findings with the human, apply approved edits, and run `python scripts/prose_lint.py <chapter-file> --fix`.
 4. **Phase D — Lock, Summarize & Push Back to SillyTavern:** After human sign-off, write `summaries/chXX-summary.md` (and `arcXX-summary.md` every 5–6 chapters), update `session-status.md`, and run `st-cli novel sync <story-name>` so SillyTavern starts the next session with fresh canon.
 
 ## 7. Prose Craft

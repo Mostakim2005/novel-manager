@@ -1,57 +1,57 @@
 # Agentic Novel Harness — Architecture, Proposal & Handover
 
-> **Purpose:** Complete blueprint and session handover for evolving `Novel Manager` into a unified, browser-based **Agentic Novel & Roleplay Harness** combining an editorial UI inspired by `otaku.sh`, hybrid structured-plus-Markdown canon storage, `CLIProxy` / `NanoGPT` / BYOK model routing, a **Two-Pass Chapter-Wise SFW Multi-Agent Pipeline**, and an **Isolated Turn-by-Turn NSFW + Media Studio Track**.
+> **Purpose:** Complete blueprint and session handover for evolving `Novel Manager` into a unified, browser-based **Agentic Novel & Roleplay Harness** combining an editorial UI inspired by `otaku.sh`, hybrid structured-plus-Markdown canon storage, `CLIProxy` / `NanoGPT` / BYOK model routing, a **Two-Pass Chapter-Wise SFW Multi-Agent Pipeline** (with Mid-Scene Discovery Pivots, Hidden-Motive Firewall, Subtext Scalpel, and Pre-Chapter Snapshots), and an **Isolated Turn-by-Turn NSFW + Media Studio Track**.
 
 ---
 
 ### [TYPE: Handover-Executive-Summary] | Aliases: vision, goals, intent
-> **1-Line Summary:** Replace fragmented manual copying with one unified web harness featuring a Two-Pass Chapter-Wise SFW multi-agent co-authoring pipeline, an isolated Turn-by-Turn NSFW + Media track, hybrid auto-resolving storage, and full token/cost telemetry.
+> **1-Line Summary:** Unify raw mixed-inspiration routing, a Two-Pass Chapter-Wise SFW multi-agent loop with strict anti-bloat & advisor-only guardrails, hybrid auto-resolving storage, and full token/cost telemetry while keeping existing craft guides intact.
 
-#### Core Creative & Engineering Intent
-1. **SFW Mode = Chapter-Wise Co-Authoring (Not Message-by-Message Chat):**
-   - For serious novels (`Iron and Blood`, etc.), the author provides a full **chapter outline / mixed dictation dump** (plot beats, dialogue ideas, secrets, public lore, character cues).
-   - The system runs a **Two-Pass Chapter Simulation** with participating Character & Faction Agents (who give read-only realism feedback and example reactions) → Human + Co-Author modify the plan → Character Agents deliver final reactions → Main Co-Author writes the chapter → **Blind Reader Agent** audits *only* the finished chapters → Human + Co-Author fix issues → Backstage sync commits approved updates.
-2. **NSFW Mode = Turn-by-Turn Interactive Roleplay + Media Studio:**
-   - Separate, isolated turn-by-turn roleplay mode routed through uncensored APIs (`NanoGPT` or custom uncensored keys), fed by a lean **SFW → NSFW Handover** and returning only an **SFW emotional/plot delta** so main canon stays clean and never trips SFW content filters.
-   - Includes the integrated **Text/Scene → Draft Image → Reference-Guided i2i Upgrade → Image+Motion Video** pipeline.
-3. **Zero Bureaucratic Censorship on Input & Anti-Dry-Prose Guarantee:**
-   - Raw mixed dictation enters an **Intake Router** that separates factual canon items (`character`, `faction`, `secret`, `public lore`) from direct creative intent (`scene beats`, `dialogue`, `prose cues`), passing creative intent **verbatim** to the Co-Author.
-   - Prose generation explicitly strips dry "wiki-style" LLM tone using `prose-examples/`, `writing-guides/`, and `scripts/prose_lint.py`.
-4. **Exclusive Write Gate (`Co-Author Only`):**
-   - Character, Faction, and Reader agents **never overwrite canon files directly**. They output read-only feedback, example snippets, and proposed memory updates. Only the **Main Co-Author** writes to canonical storage—and only after human review/approval.
-5. **License Pragmatism:**
-   - The owner confirmed licensing (`PolyForm Noncommercial 1.0.0` vs. permissive/copyleft) is flexible and secondary to intent. Selectively reusing or borrowing the best components from `otaku.sh`, `SillyTavern`, `LangGraph` (MIT), `Concordia` patterns, and `TinyTroupe` patterns is explicitly greenlit.
+#### Core Creative & Engineering Intent (Separated From Execution)
+1. **Preserve Core Writing Craft Untouched:**
+   - `writing-guides/`, `prose-examples/`, `reader.md`, and `scripts/prose_lint.py` remain the literary backbone—never diluted by generic agent boilerplate.
+2. **Mixed-Inspiration Intake Filtering & Routing (Non-Optional):**
+   - Inspirations arrive unpredictably: a single voice prompt may mix ideas for the *current chapter*, a *future chapter*, *public lore*, *secret plots*, *factions*, *characters*, *story beats*, and *dialogue*.
+   - The **Intake Router** automatically classifies and stages factual/future items into the right canon buckets while passing scene beats, dialogue, and creative intent **verbatim** to the Main Co-Author—zero robotic censoring, and **zero upfront full-database prep** (auto-generating lightweight 1-line stubs for newly mentioned minor names).
+3. **SFW Mode = Chapter-Wise Co-Authoring + Mid-Scene Discovery Pivot:**
+   - Serious novels run chapter-wise via a **Two-Pass Loop** (Trial Run + Parallel Character/Faction Pushback → Human + Co-Author Modification → Final Actor Commitments → Unified Co-Author Prose Draft → Subtext Scalpel → Blind Reader Audit → Pre-Chapter Snapshot + Exclusive Canon Write).
+   - **Mid-Scene Discovery Pivot (`MITS`):** Whenever a scene sparks in an unexpected direction mid-chapter, the author can freeze progress up to that turning point and re-ping participating Character/Faction agents *from that midpoint forward* rather than forcing characters back onto stale Pass 1 rails.
+4. **Advisor-Only Cast & Mandatory 5th Lens (`Flaw Bias & Blind Spots`):**
+   - Character & Faction Agents **NEVER write final chapter prose** and **NEVER edit canon files directly**. They act strictly as in-character advisors—reasoning through **Five Mandatory Lenses** (*Logical, Psychological, Historical, Literary, and Flaw Bias & Blind Spots*)—returning realism pushback and sample reactions (`what they might say or do`) to the Human and Main Co-Author.
+   - **Only ONE unified Main Co-Author voice** writes the finished chapter prose and commits human-approved updates to characters, factions, plots, and lore.
+5. **Anti-Explanatory-Bloat Architecture:**
+   - Multi-pass agent outputs are split by a **Hidden-Motive Firewall** (`HIDDEN_MOTIVE` vs. `SURFACE_ACTION_AND_SPEECH`) so the Prose Drafter only receives surface tells/dialogue, followed by a dedicated **Subtext & Bloat Scalpel Pass** before `reader.md` checks clarity.
+6. **NSFW Mode = Isolated Turn-by-Turn RP + Media Studio:**
+   - Separate message-by-message uncensored RP track (`NanoGPT` / custom keys) + Scene-to-Image-to-Video studio, kept bridged via `E:\SillyTavern` during Phases 1–3 and integrated natively in Phase 4.
+7. **License Pragmatism:**
+   - The owner confirmed licensing (`PolyForm Noncommercial 1.0.0` vs. permissive/copyleft) is flexible and secondary to intent.
 
 ---
 
-### [TYPE: Hybrid-Structured-Storage] | Aliases: storage layer, sql, json, auto injection, lore lookup
-> **1-Line Summary:** Combine human-readable Markdown chapters and sheets with a structured SQLite + FTS5 + JSON relational index so agents auto-receive exact visibility-filtered slices without reading entire files.
+### [TYPE: Hybrid-Structured-Storage] | Aliases: storage layer, sql, json, auto injection, lore lookup, snapshots
+> **1-Line Summary:** Back Markdown chapters with a structured SQLite + FTS5 + JSON index featuring visibility walls, relational faction links, Just-in-Time 1-line stubs, and Pre-Chapter Branching Snapshots.
 
-#### Why Pure Flat Markdown + `grep` Isn't Enough
-- Grepping/globbing across dozens of Markdown files forces models to waste tokens reading irrelevant sections or risk missing linked faction politics when loading a character.
-- Meanwhile, **SillyTavern Lorebooks** prove how powerful automatic keyword-triggered injection is—and we can make that *smarter* using relational faction/character links and strict visibility rules.
-
-#### Proposed Storage Architecture (`story/<story-name>/`)
+#### Storage Architecture (`story/<story-name>/`)
 1. **Structured Canon Store (`canon.db` SQLite + FTS5, exportable to `canon.json`):**
-   Every piece of non-chapter lore is indexed as a structured record with:
-   - `id`, `entity_type` (`character`, `faction`, `public_lore`, `secret_plot`, `location`, `plot_thread`, `chapter_summary`, `character_journal`)
-   - `status` (`alive`, `dead`, `missing`, `retired` — cleanly supporting character deaths and newly introduced cast)
-   - `visibility` (`public`, `faction:<id>`, `private:<char_id>`, `gm_secret`)
-   - `faction_links` & `relations` (so selecting Character `X` automatically pulls public + member-tier entries for `X`'s factions, allies, and rivals)
-   - `keywords` / `triggers` (SillyTavern-style keyword matching on chapter beats)
-   - `granularity` (`summary_card` vs. `full_slice`)
+   Every entity is stored as a typed record (`character`, `faction`, `public_lore`, `secret_plot`, `future_beat`, `location`, `plot_thread`, `chapter_summary`, `character_journal`) with:
+   - `status`: `alive` | `dead` | `missing` | `retired` | `stub` (supports Just-in-Time 1-line stubs for minor NPCs—promoted to full agents only if they recur).
+   - `visibility`: `public` | `faction:<id>` | `private:<char_id>` | `gm_secret`.
+   - `flaw_bias` & `blind_spots`: Mandatory 5th-lens data for Character/Faction agents (Concordia/TinyTroupe-style persona schema).
+   - `faction_links` & `relations`: Relational auto-graph pulling linked faction rules and rivalries automatically when a character is loaded.
+   - `keywords` / `triggers`: SillyTavern Lorebook-style matching on chapter beats.
 2. **Automatic Context Compiler (Per Agent Role):**
-   - **For Character / Faction Agents:** Receives *only* `public` records matched by chapter keywords + their own `private` sheet/journal + `faction:<id>` records for factions they belong to + secrets explicitly flagged `known_by` that agent. Zero access to `gm_secret` items they don't know.
-   - **For Main Co-Author:** Receives the full Novelcrafter-style priority stack: `Active Chapter Beats -> Verbatim User Intent -> Participating Character/Faction Slices -> Relevant Public & Secret Plots -> Latest Arc/Chapter Summaries -> Prose Examples`.
-   - **For Blind Reader Agent (`reader.md`):** Receives **ONLY `chapters/ch*.md`** (plus optional prior locked chapter text)—**zero** access to `canon.db`, character sheets, factions, or secret plots, mirroring a real book reader.
-3. **Markdown Views Kept in Sync:**
-   - `chapters/ch01.md` and `chapters/ch01.5-interlude-*.md` remain pure Markdown files.
-   - Human-readable Markdown files (`public-world-lore.md`, `characters/*.md`, `factions/*.md`, `secret-plots-and-offscreen-world.md`) are automatically regenerated/updated by the Main Co-Author on Canon Lock so Git diffs, Obsidian, and `st-cli` SillyTavern sync continue working seamlessly.
+   - **Character / Faction Agents (Read-Only Advisors):** Auto-receive `public` records matched by chapter keywords + their own sheet, `flaw_bias`, and private journal + linked `faction:<id>` info + secrets explicitly `known_by` them. Zero access to unknown `gm_secret` items.
+   - **Prose Drafter (Main Co-Author):** Receives active beats, verbatim user intent, `SURFACE_ACTION_AND_SPEECH` (with **`HIDDEN_MOTIVE` stripped by firewall**), relevant lore/secrets for POV discipline, summaries, and `prose-examples/`.
+   - **Blind Reader Agent (`reader.md`):** Receives **ONLY** locked `Arc Summaries` + recent locked `Chapter Summaries` + optionally the **last 1–2 locked chapter prose excerpts** (for rhythm/tonal echo checks) + `Current Chapter Draft`—**zero** `canon.db`, sheets, or secrets.
+3. **Pre-Chapter Snapshot Branching:**
+   - Before every Backstage Canon Lock, the harness saves an immutable snapshot (`snapshots/pre-chXX/`) of `canon.db` + `chapters/`. Rewriting a chapter or testing alternate character deaths/branches restores every journal, alive/dead status, and faction state in one click.
+4. **Markdown Sync:**
+   - `chapters/chXX.md` and `chapters/chXX.5-interlude-*.md` stay pure Markdown, and readable Markdown mirrors remain synced on Canon Lock for Git, Obsidian, and `st-cli` SillyTavern compatibility.
 
 ---
 
-### [TYPE: Two-Track-Middle-Brain] | Aliases: middle layer, chapter pipeline, nsfw mode, workflow
-> **1-Line Summary:** Route mixed dictation into two distinct operational modes: a Two-Pass Chapter-Wise Multi-Agent SFW pipeline and an isolated Turn-by-Turn NSFW + Media roleplay loop.
+### [TYPE: Two-Track-Middle-Brain] | Aliases: middle layer, chapter pipeline, nsfw mode, workflow, mits
+> **1-Line Summary:** Mixed-inspiration Intake Router feeding a Two-Pass SFW Chapter Pipeline (with Mid-Scene Discovery Pivot, Hidden-Motive Firewall, and Subtext Scalpel) alongside an isolated NSFW Turn-by-Turn track.
 
 ```mermaid
 flowchart TD
@@ -62,111 +62,93 @@ flowchart TD
     classDef gateNode fill:#b45309,stroke:#78350f,color:#ffffff
     classDef trapNode fill:#b91c1c,stroke:#7f1d1d,color:#ffffff
 
-    In(["User Input: Mixed Voice Dictation"]):::startNode -->|"passes raw input"| Intake["Intake Router: Splits Facts vs. Verbatim Beats"]:::processNode
+    In(["User Dictation: Mixed Ideas Across Chapters, Lore & Dialogue"]):::startNode -->|"raw input"| Intake["Intake Router: Sorts Current/Future/Lore + Auto 1-Line Stubs"]:::processNode
 
-    Intake -->|"Track A: SFW Chapter Plan"| P1["Pass 1: Main Co-Author builds Trial Run"]:::processNode
-    P1 -->|"sends filtered slices"| Fan["Parallel Character & Faction Agents (Read-Only)"]:::processNode
-    Fan -.->|"returns realism feedback & examples"| Mod{"Human + Co-Author Modify Plan"}:::gateNode
-    Mod -->|"sends revised plan"| P2["Pass 2: Character Agents commit final moves"]:::processNode
-    P2 -->|"feeds final beats"| Draft["Main Co-Author drafts Chapter Markdown"]:::processNode
-    Draft -->|"chapters only"| Reader["Blind Reader Audit: Zero Lore or Secrets"]:::trapNode
-    Reader -.->|"flags plot holes or flat pacing"| Fix{"Human + Co-Author Fix Chapter"}:::gateNode
-    Fix -->|"commits approved updates"| Lock[("Backstage Sync & Exclusive Canon Lock")]:::outputNode
+    Intake -->|"Track A: SFW Chapter Pipeline (beats verbatim)"| P1["Pass 1: Main Co-Author builds Chapter Trial"]:::processNode
+    P1 -->|"filtered slices + 5th Lens Flaw Bias"| Fan["Advisor-Only Cast & Faction Agents (Never Write Prose)"]:::trapNode
+    Fan -.->|"realism pushback & sample moves"| Mod{"Human + Co-Author Modify (or Mid-Scene Pivot)"}:::gateNode
+    Mod -.->|"if scene sparks mid-chapter"| P1
+    Mod -->|"revised plan"| P2["Pass 2: Actors commit moves -> Hidden-Motive Firewall"]:::processNode
+    P2 -->|"surface tells & dialogue ONLY"| Draft["Unified Main Co-Author writes Chapter Prose"]:::processNode
+    Draft -->|"cut 15-20% over-explanation"| Scalpel["Subtext & Bloat Scalpel + prose_lint.py"]:::processNode
+    Scalpel -->|"Arc/Ch Summaries + Optional 1-2 Ch Excerpts + Draft"| Reader["Blind Reader Audit (reader.md — Zero Secrets)"]:::trapNode
+    Reader -.->|"flags pacing, echoes, plot holes"| Fix{"Human + Co-Author Fix Prose Directly"}:::gateNode
+    Fix -->|"auto-saves Pre-Chapter Snapshot"| Lock[("Exclusive Co-Author Canon Commit (canon.db + Markdown)")]:::outputNode
 
-    Intake -.->|"Track B: NSFW Turn-by-Turn"| HO["Pack ~450-word SFW-to-NSFW Handover"]:::startNode
-    HO -->|"starts isolated session"| RP["Turn-by-Turn Uncensored RP (NanoGPT)"]:::processNode
+    Intake -.->|"Track B: NSFW Turn-by-Turn"| HO["Pack ~450-word SFW-to-NSFW Handover (ST Bridge Ph1-3)"]:::startNode
+    HO -->|"isolated session"| RP["Turn-by-Turn Uncensored RP (NanoGPT)"]:::processNode
     RP -.->|"optional visual flow"| Media["Media Studio: Draft Image -> i2i -> Video"]:::processNode
     RP -.->|"returns SFW delta only"| Lock
 
     subgraph Legend["Legend (Color Guide)"]
         L1(["Blue = User Entry / Trigger / Handover"]):::startNode
-        L2["Teal = Agent & Co-Author Processing"]:::processNode
-        L3{"Amber = Human Review & Edit Gate"}:::gateNode
-        L4["Red = Strict Isolation (Blind Reader)"]:::trapNode
-        L5[("Green = Canonical Storage & Output")]:::outputNode
+        L2["Teal = Processing, Prose & Subtext Scalpel"]:::processNode
+        L3{"Amber = Human Decisions & Mid-Scene Pivots"}:::gateNode
+        L4["Red = Blind Isolation & Advisor-Only Locks"]:::trapNode
+        L5[("Green = Snapshots & Exclusive Canon Commit")]:::outputNode
     end
 ```
 
-#### Track A: SFW Chapter-Wise Pipeline (Steps 1–6)
-1. **Mixed Intake (`Intake Router`):** Extracts structured lore/character/secret updates into a staging queue while forwarding plot beats, dialogue, and style directions untouched.
-2. **Pass 1 — Chapter Trial Run & Realistic Pushback:** Main Co-Author simulates the chapter skeleton; active Character & Faction agents (using Concordia-style information isolation + TinyTroupe-style personality/goal schemas) critique whether their behavior is realistic and return sample reactions (*read-only*).
-3. **Human + Co-Author Modification:** Human triages pushback and refines the chapter beats with the Main Co-Author.
-4. **Pass 2 — Final Actor Performance & Prose Drafting:** Participating character agents generate final dialogue/intention commitments under the revised plan; Main Co-Author writes the full literary chapter (`chXX.md` or `chXX.5`).
-5. **Blind Reader Audit:** Isolated `reader.md` session reads *only* the chapters and reports plot holes, continuity confusion, or flat pacing; Human + Main Co-Author fix the prose directly.
-6. **Backstage Sync & Canon Lock:** Main Co-Author proposes updates for character journals, deaths/new characters, faction power shifts, off-screen clocks, and chapter summaries; writes to `canon.db` + Markdown upon approval.
+#### Track A: SFW Chapter-Wise Pipeline (Steps 1–8)
+1. **Mixed Intake & Auto-Stubbing (`Intake Router`):** Routes facts (`current chapter`, `future chapter`, `public lore`, `secret plot`, `faction`, `character`) into staging while auto-creating 1-line stubs for minor names and passing beats/dialogue verbatim.
+2. **Pass 1 — Trial Run & Advisor-Only Pushback:** Active Character/Faction agents evaluate the trial using all **Five Lenses (including Flaw Bias & Blind Spots)** and return read-only pushback and sample reactions.
+3. **Human + Co-Author Modification & Mid-Scene Discovery Pivot (`MITS`):** Refine the plan—or hit **Mid-Scene Pivot** to freeze an unexpected mid-chapter turning point and re-poll agents from there forward.
+4. **Pass 2 & Hidden-Motive Firewall:** Finalize actor commitments; strip `HIDDEN_MOTIVE` before handing `SURFACE_ACTION_AND_SPEECH` beats to the unified Main Co-Author voice.
+5. **Single-Voice Prose Drafting:** Only the Main Co-Author writes `chapters/chXX.md` / `.5` using `writing-guides/` and `prose-examples/`.
+6. **Subtext & Bloat Scalpel + `prose_lint.py`:** Dedicated pass deletes ~15–20% over-explained subtext, filter words, and mechanical issues before Reader review.
+7. **Blind Reader Audit (`reader.md`):** Receives Arc Summaries + recent Chapter Summaries + optional last 1–2 locked chapter excerpts + Current Draft (zero secrets) to catch plot holes, continuity breaks, and tonal echoes; Human + Co-Author fix prose directly.
+8. **Pre-Chapter Snapshot & Exclusive Canon Commit:** Saves `snapshots/pre-chXX/` before the Main Co-Author writes human-approved updates to journals, alive/dead status, factions, plots, and summaries.
 
 #### Track B: NSFW Turn-by-Turn RP & Media Pipeline
-- Preserves true **message-by-message roleplay** strictly inside the isolated NSFW track.
-- **Handover Loop:** Generates a compact handover packet from the SFW story state into NSFW play, and summarizes back only a non-explicit emotional/plot progression delta.
-- **Media Pipeline:** Native buttons inside the same UI convert active scene text into image prompts, generate a cheap draft image, run reference-guided image-to-image refinement, and animate via image-to-video (`NanoGPT` endpoints).
+- Preserves true **message-by-message roleplay** strictly inside the isolated NSFW lane, bridged via `E:\SillyTavern` (`st-cli` + `nanogpt-media-studio`) during Phases 1–3 and integrated natively into the unified UI in Phase 4.
 
 ---
 
-### [TYPE: Top-Layer-UI-And-Telemetry] | Aliases: otaku ui, web gui, cost tracking, api keys, models
-> **1-Line Summary:** A single Otaku-style editorial browser app unifying story/entity management, two-mode switching, model/effort controls, context inspection, media generation, and per-chat/chapter/story/session cost tracking.
+### [TYPE: Top-Layer-UI-And-Telemetry] | Aliases: otaku ui, web gui, cost tracking, api keys, focus mode
+> **1-Line Summary:** An Otaku-style editorial browser app unifying Focus Mode, Two-Pass Chapter Workbench, Story/Cast CRUD, Context Inspector, BYOK routing, and 4-level token/cost telemetry.
 
-#### Design & Selective Code Reuse
-- **Visual Direction (Inspired by `otaku.sh`):** Clean editorial layout (`Newsreader` / `Literata` serif prose, `IBM Plex Sans` navigation, `IBM Plex Mono` inspectors & telemetry), light/dark themes, fast vanilla ES modules + FastAPI/Starlette SSE streaming (zero bloated frontend build toolchain).
-- **Reusable Features Borrowed from SillyTavern & Otaku:**
-  - *From SillyTavern (`novel-manager` & community):* Keyword-triggered Lorebooks, per-role/story profile locks, Quick Replies, Presets, and the `nanogpt-media-studio` image/video pipeline.
-  - *From Otaku (`otaku.sh`):* Editorial reading canvas, transparent Context Inspector, automatic scene/journal tracking, clean dual-pane workspace.
-
-#### Core UI Surfaces in the Unified Browser App
-1. **Story & Canon Manager:** Instant story switcher (`Iron and Blood`, `Example Story`, new stories) + CRUD drawers for Characters (Alive/Dead/New + Private Journals), Factions, Public Lore, Secret Plots, and Chapters.
-2. **Mode Bar (`SFW Chapter Pipeline` vs. `NSFW Turn-by-Turn`):** Clear visual state indicator + 1-click **Pack SFW → NSFW Handover** and **Paste/Apply SFW Delta** buttons.
-3. **Pass-by-Pass Chapter Workbench (SFW):** Interactive cards showing *Intake Staging* → *Pass 1 Trial Run* → *Character/Faction Feedback Cards* → *Human Edits* → *Pass 2 Prose* → *Blind Reader Critique* → *Backstage Canon Diff Approval*.
-4. **Providers, API Keys & Effort Matrix:** Configure **CLIProxy** (`http://127.0.0.1:8317/v1`), **NanoGPT** (`https://nano-gpt.com/api/v1`), or **any external BYOK OpenAI-compatible API** per agent role (`Intake`, `Character/Faction Sim`, `Main Co-Author`, `Blind Reader`, `NSFW RP`, `Media`) with effort-level selectors (`Low / Medium / High`).
-5. **Token & Cost Telemetry Strip:** Tracks prompt/completion/cached tokens and estimated USD cost broken down at four levels:
-   - Current **chat / step run**
-   - Current **chapter**
-   - Entire **active story**
-   - **All stories across the current session**
-6. **Transparent Context Inspector:** Expandable drawer on any response showing the exact auto-injected public, faction, private, and summary slices + active model/effort used.
-7. **Media Studio Drawer:** Integrated Scene → Prompt → Draft Image → i2i Upgrade → Video generator powered by NanoGPT.
+#### Core UI Surfaces
+1. **Focus Mode Canvas + Story & Canon Manager:** One-key distraction-free Otaku-style editorial view (`Newsreader`/`Literata` serif prose) that hides DB drawers while drafting, plus fast story switching and CRUD drawers for Characters (`alive`/`dead`/`stub` + `flaw_bias` + journals), Factions, Public Lore, Secrets, Future Beats, and Snapshot Branches.
+2. **Two-Pass Chapter Workbench & Mid-Scene Pivot UI:** Visual pipeline cards (`Intake -> Pass 1 Pushback -> Pivot/Edit -> Firewall & Draft -> Subtext Scalpel -> Blind Reader -> Snapshot & Commit`).
+3. **Mode Bar & Handover Controls:** Toggle SFW Chapter Pipeline vs. NSFW Turn-by-Turn (bridged to ST in Phases 1–3, native in Phase 4) with 1-click **Pack Handover** and **Apply SFW Delta**.
+4. **Providers, API Keys & Effort Matrix:** Configure **CLIProxy** (`http://127.0.0.1:8317/v1`), **NanoGPT** (`https://nano-gpt.com/api/v1`), or **any external BYOK OpenAI-compatible key** per role with Effort controls (`Low / Medium / High`).
+5. **4-Level Token & Cost Ledger:** Live tracking **per run/chat**, **per chapter**, **per active story**, and **across all stories in the session**.
+6. **Transparent Context Inspector:** Inspect exact auto-resolved slices, firewall strips, and active model/effort for every agent call.
 
 ---
 
 ### [TYPE: Ecosystem-And-Footprint-Reference] | Aliases: writingway 2, concordia, tinytroupe, langgraph, otaku, ram, cpu, size
-> **1-Line Summary:** Verified API-mode capability, install size, RAM, and CPU footprint for all evaluated tools and libraries (no local VRAM required).
-
-#### Can Writingway 2 Use External API Keys?
-- **Yes.** Writingway 2 (`aomukai/Writingway2`, FOSS, Java/JS/HTML) supports OpenRouter, OpenAI, Anthropic, and custom OpenAI-compatible API keys—so no local GPU/VRAM is needed.
-- **Why we don't make it our core harness:** It is built as a single-author manuscript editor (chapter tree + compendium), lacking two-pass multi-agent character/faction pushback, strict reader-only blind audits, turn-by-turn NSFW handover isolation, and NanoGPT image/video pipelines.
-
-#### Resource Footprint Matrix (API-Only Mode)
+> **1-Line Summary:** Verified API-mode capability, install size, RAM, and CPU footprint (no local VRAM required).
 
 | Component | Role in Architecture | Install Size (Disk) | RAM Usage | CPU Usage |
 | :--- | :--- | :--- | :--- | :--- |
-| **LangGraph (MIT Core + SQLite Checkpoints)** | Harness state machine, pass orchestration, human pause gates, tool routing | ~30–60 MB | ~100–200 MB | Negligible |
-| **FastAPI / Uvicorn + Vanilla ESM UI** | Local web app server, SSE streaming, Otaku-style editorial frontend | ~25–45 MB | ~60–120 MB | Negligible |
-| **SQLite + FTS5** *(Python stdlib)* | Hybrid structured canon store, relational faction links, keyword triggers | 0 MB extra | <20 MB | Negligible |
-| **Concordia Pattern** *(~200 lines Python; skip `gdm-concordia[huggingface]`)* | Visibility-filtered Actor + GM isolation *(avoid full package extras which pull 2–5 GB PyTorch)* | <1 MB *(pattern)* / ~50–100 MB *(core pkg)* | ~1–2 GB if full pkg w/ Pandas; **<30 MB** as lightweight module | Negligible |
-| **TinyTroupe Pattern** *(persona schema; or `tinytroupe` pkg)* | Character personality, goals, and episodic journal schema | ~50–100 MB *(pkg)* / <1 MB *(schema)* | ~150–300 MB *(pkg)* | Negligible |
-| **Otaku (`otaku.sh`, AGPL-3.0)** *(already installed)* | Reference app at `C:\Users\kazir\.local\bin\otaku.exe` (`otaku serve`) | **~74.3 MB** *(measured)* | ~100–250 MB | Low |
-| **Writingway 2** *(optional standalone comparison)* | Manuscript editor with bundled `llama.cpp` | ~100–300 MB *(app only; +2–16+ GB per GGUF if local)* | ~200–400 MB *(API mode)* | Low *(API mode)* |
-
-> **Bottom Line Footprint for Recommended Unified Harness:** Under **~120 MB disk**, **~150–300 MB RAM**, and near-zero CPU—because all inference runs over API keys (`CLIProxy`, `NanoGPT`, or external BYOK endpoints).
+| **LangGraph (MIT Core + SQLite Checkpoints)** | Multi-pass orchestration, Mid-Scene Pivot checkpoints, human triage pauses | ~30–60 MB | ~100–200 MB | Negligible |
+| **FastAPI / Uvicorn + Vanilla ESM UI** | Local web app server, SSE streaming, Otaku-style editorial UI | ~25–45 MB | ~60–120 MB | Negligible |
+| **SQLite + FTS5** *(Python stdlib)* | Hybrid `canon.db`, relational faction graph, keyword triggers, snapshots | 0 MB extra | <20 MB | Negligible |
+| **Concordia + TinyTroupe Patterns** *(lightweight Python modules)* | Visibility-filtered Actor + GM isolation & 5-lens (`flaw_bias`) schemas | <1 MB *(skip PyTorch extras)* | <30 MB | Negligible |
+| **Otaku (`otaku.sh`, AGPL-3.0)** *(installed)* | Reference app at `C:\Users\kazir\.local\bin\otaku.exe` (`otaku serve`) | **~74.3 MB** *(measured)* | ~100–250 MB | Low |
+| **Writingway 2** *(optional comparison)* | Supports external OpenAI/OpenRouter APIs; single-author editor | ~100–300 MB *(API mode)* | ~200–400 MB | Low |
 
 ---
 
 ### [TYPE: Cheap-First-Model-Routing] | Aliases: cost optimization, effort tiers, routing
-> **1-Line Summary:** Run 85–90% of structural and character-feedback volume on cheap medium-effort models, escalating to frontier/high-effort models only for final prose or plot deadlocks.
+> **1-Line Summary:** Route ~85–90% of intake, character-advisor, scalpel, and audit volume to cheap medium-effort models, escalating only for peak prose or plot deadlocks.
 
-- **Cheap / Medium Effort (~85–90% of volume):** `Intake Router`, Pass 1 & Pass 2 `Character/Faction Agent` evaluations, `Blind Reader` first pass, backstage memory/summary compression, and context packing (e.g., `Neon - Medium` via CLIProxy or budget DeepSeek/Qwen via NanoGPT).
-- **Balanced / Medium Effort:** `Main Co-Author` trial runs and chapter prose synthesis (`Hydrogen - Medium`).
-- **Escalation / High Effort (~5–10% of volume):** `Sonnet 5.5 - Medium` or `Hydrogen - High/xHigh` triggered on demand when resolving tangled multi-faction contradictions or polishing pivotal scenes.
-- **NSFW Isolated Track:** `DeepSeek V4.1 Heretic` / uncensored NanoGPT models + dual-stage NanoGPT image & video models.
+- **Cheap / Medium Effort (~85–90% of volume):** `Intake Router`, Pass 1 & Pass 2 `Character/Faction Advisors`, `Subtext Scalpel`, `Blind Reader` (`reader.md`), backstage summaries, and context packing (`Neon - Medium` via CLIProxy or budget NanoGPT models).
+- **Balanced / Medium Effort:** `Main Co-Author` trial runs and single-voice prose drafting (`Hydrogen - Medium`).
+- **Escalation / High Effort (~5–10% of volume):** `Sonnet 5.5 - Medium` or `Hydrogen - High/xHigh` triggered only on plot bottlenecks or pivotal chapters.
+- **NSFW Isolated Track:** Uncensored NanoGPT models + dual-stage image & video APIs.
 
 ---
 
-### [TYPE: Implementation-Roadmap] | Aliases: phases, build plan, handover steps
-> **1-Line Summary:** Phased implementation plan from today's baseline to the unified browser harness.
+### [TYPE: Implementation-Roadmap] | Aliases: phases, build plan, handover steps, build order
+> **1-Line Summary:** Sequence SFW harness, hybrid `canon.db`, and Otaku UI first (Phases 1–3) while keeping `E:\SillyTavern` bridged for live NSFW & Media Studio until Phase 4.
 
-- **Phase 1 — Hybrid Canon Index & Intake Router (Core Data + Cost Telemetry):**
-  - Build `novel_harness` Python package (`story_store.py` SQLite+FTS5+JSON schema synced with `story/<name>/`, `intake_router.py`, `cost_ledger.py`, and `provider_router.py` supporting `CLIProxy`, `NanoGPT`, and arbitrary BYOK keys).
-- **Phase 2 — Two-Pass SFW Chapter Pipeline & Blind Reader Engine:**
-  - Implement LangGraph (MIT) state graph for: `Intake -> Pass 1 Trial -> Parallel Character/Faction Feedback (Read-Only) -> Human Modification Gate -> Pass 2 Final Actor Beats -> Chapter Prose Draft -> Blind Reader Audit (Chapters Only) -> Backstage Canon Sync (Co-Author Write Only)`.
+- **Phase 1 — Hybrid `canon.db` + Pre-Chapter Snapshots + Intake Router + Cost Ledger:**
+  - Build `novel_harness` core (`story_store.py` SQLite+FTS5+JSON + 1-line auto-stubs + snapshots, `intake_router.py` sorting current/future/lore, `provider_router.py` for CLIProxy/NanoGPT/BYOK, and `cost_ledger.py`).
+- **Phase 2 — Two-Pass SFW Pipeline + 5th Lens + Firewall + Subtext Scalpel + Mid-Scene Pivot:**
+  - Implement LangGraph (MIT) state graph: `Intake -> Pass 1 Trial -> 5-Lens Advisor-Only Cast -> Human Modify / Mid-Scene Pivot -> Pass 2 + Hidden-Motive Firewall -> Unified Prose Draft -> Subtext Scalpel + prose_lint.py -> Blind Reader (reader.md + optional 1–2 ch excerpts) -> Pre-Chapter Snapshot -> Exclusive Co-Author Commit`.
 - **Phase 3 — Otaku-Style Editorial Web UI (`http://127.0.0.1:8010`):**
-  - Build FastAPI + Vanilla ESM editorial frontend: Story/Character/Faction/Lore CRUD manager, Two-Pass Chapter Workbench, Live Context Inspector, Per-Role Model/Effort Picker, and 4-Level Token/Cost Ledger.
-- **Phase 4 — Integrated NSFW Turn-by-Turn Mode, Media Studio & SillyTavern Bridge:**
-  - Port `novel-manager-st` handover packing + `nanogpt-media-studio` dual image/video pipeline natively into the web UI's `NSFW Mode`, while keeping `st-cli` synchronized with `E:\SillyTavern` as an optional companion surface.
+  - Build FastAPI + Vanilla ESM UI: Focus Mode toggle, Two-Pass Chapter & Pivot Workbench, Story/Cast/Faction/Snapshot Manager, Context Inspector, Per-Role Model/Effort Matrix, and 4-Level Cost Telemetry Strip.
+- **Phase 4 — Native NSFW Turn-by-Turn Mode & Media Studio Integration:**
+  - Keep `E:\SillyTavern` (`st-cli` + `nanogpt-media-studio`) bridged during Phases 1–3; port turn-by-turn NSFW RP, lean handover round-trips, and dual image/video studio natively into the unified UI in Phase 4.
