@@ -3,6 +3,9 @@ story/*
 !story/example-story/
 !story/example-story/**
 
+# Local character cards, lorebooks, and persona references (not tracked)
+references/
+
 # Credentials & secrets
 **/*.env
 **/*secrets*
