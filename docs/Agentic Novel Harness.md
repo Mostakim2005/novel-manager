@@ -4,8 +4,8 @@
 
 ---
 
-### [TYPE: Handover-Executive-Summary] | Aliases: vision, goals, intent
-> **1-Line Summary:** Unify raw mixed-inspiration routing, a Two-Pass Chapter-Wise SFW multi-agent loop with strict anti-bloat & advisor-only guardrails, hybrid auto-resolving storage, and full token/cost telemetry while keeping existing craft guides intact.
+### Handover Executive Summary
+Unify raw mixed-inspiration routing, a Two-Pass Chapter-Wise SFW multi-agent loop with strict anti-bloat & advisor-only guardrails, hybrid auto-resolving storage, and full token/cost telemetry while keeping existing craft guides intact.
 
 #### Core Creative & Engineering Intent (Separated From Execution)
 1. **Preserve Core Writing Craft Untouched:**
@@ -28,8 +28,8 @@
 
 ---
 
-### [TYPE: Hybrid-Structured-Storage] | Aliases: storage layer, sql, json, auto injection, lore lookup, snapshots
-> **1-Line Summary:** Back Markdown chapters with a structured SQLite + FTS5 + JSON index featuring visibility walls, relational faction links, Just-in-Time 1-line stubs, and Pre-Chapter Branching Snapshots.
+### Hybrid Structured Storage
+Back Markdown chapters with a structured SQLite + FTS5 + JSON index featuring visibility walls, relational faction links, Just-in-Time 1-line stubs, and Pre-Chapter Branching Snapshots.
 
 #### Storage Architecture (`story/<story-name>/`)
 1. **Structured Canon Store (`canon.db` SQLite + FTS5, exportable to `canon.json`):**
@@ -50,8 +50,8 @@
 
 ---
 
-### [TYPE: Two-Track-Middle-Brain] | Aliases: middle layer, chapter pipeline, nsfw mode, workflow, mits
-> **1-Line Summary:** Mixed-inspiration Intake Router feeding a Two-Pass SFW Chapter Pipeline (with Mid-Scene Discovery Pivot, Hidden-Motive Firewall, and Subtext Scalpel) alongside an isolated NSFW Turn-by-Turn track.
+### Two Track Middle Brain
+Mixed-inspiration Intake Router feeding a Two-Pass SFW Chapter Pipeline (with Mid-Scene Discovery Pivot, Hidden-Motive Firewall, and Subtext Scalpel) alongside an isolated NSFW Turn-by-Turn track.
 
 ```mermaid
 flowchart TD
@@ -104,8 +104,8 @@ flowchart TD
 
 ---
 
-### [TYPE: Top-Layer-UI-And-Telemetry] | Aliases: otaku ui, web gui, cost tracking, api keys, focus mode
-> **1-Line Summary:** An Otaku-style editorial browser app unifying Focus Mode, Two-Pass Chapter Workbench, Story/Cast CRUD, Context Inspector, BYOK routing, and 4-level token/cost telemetry.
+### Top Layer UI And Telemetry
+An Otaku-style editorial browser app unifying Focus Mode, Two-Pass Chapter Workbench, Story/Cast CRUD, Context Inspector, BYOK routing, and 4-level token/cost telemetry.
 
 #### Core UI Surfaces
 1. **Focus Mode Canvas + Story & Canon Manager:** One-key distraction-free Otaku-style editorial view (`Newsreader`/`Literata` serif prose) that hides DB drawers while drafting, plus fast story switching and CRUD drawers for Characters (`alive`/`dead`/`stub` + `flaw_bias` + journals), Factions, Public Lore, Secrets, Future Beats, and Snapshot Branches.
@@ -117,8 +117,8 @@ flowchart TD
 
 ---
 
-### [TYPE: Ecosystem-And-Footprint-Reference] | Aliases: writingway 2, concordia, tinytroupe, langgraph, otaku, ram, cpu, size
-> **1-Line Summary:** Verified API-mode capability, install size, RAM, and CPU footprint (no local VRAM required).
+### Ecosystem And Footprint Reference
+Verified API-mode capability, install size, RAM, and CPU footprint (no local VRAM required).
 
 | Component | Role in Architecture | Install Size (Disk) | RAM Usage | CPU Usage |
 | :--- | :--- | :--- | :--- | :--- |
@@ -131,8 +131,8 @@ flowchart TD
 
 ---
 
-### [TYPE: Cheap-First-Model-Routing] | Aliases: cost optimization, effort tiers, routing
-> **1-Line Summary:** Route ~85–90% of intake, character-advisor, scalpel, and audit volume to cheap medium-effort models, escalating only for peak prose or plot deadlocks.
+### Cheap First Model Routing
+Route ~85–90% of intake, character-advisor, scalpel, and audit volume to cheap medium-effort models, escalating only for peak prose or plot deadlocks.
 
 - **Cheap / Medium Effort (~85–90% of volume):** `Intake Router`, Pass 1 & Pass 2 `Character/Faction Advisors`, `Subtext Scalpel`, `Blind Reader` (`reader.md`), backstage summaries, and context packing (`Neon - Medium` via CLIProxy or budget NanoGPT models).
 - **Balanced / Medium Effort:** `Main Co-Author` trial runs and single-voice prose drafting (`Hydrogen - Medium`).
@@ -141,8 +141,8 @@ flowchart TD
 
 ---
 
-### [TYPE: Implementation-Roadmap] | Aliases: phases, build plan, handover steps, build order
-> **1-Line Summary:** Sequence SFW harness, hybrid `canon.db`, and Otaku UI first (Phases 1–3) while keeping `E:\SillyTavern` bridged for live NSFW & Media Studio until Phase 4.
+### Implementation Roadmap
+Sequence SFW harness, hybrid `canon.db`, and Otaku UI first (Phases 1–3) while keeping `E:\SillyTavern` bridged for live NSFW & Media Studio until Phase 4.
 
 - **Phase 1 — Hybrid `canon.db` + Pre-Chapter Snapshots + Intake Router + Cost Ledger:**
   - Build `novel_harness` core (`story_store.py` SQLite+FTS5+JSON + 1-line auto-stubs + snapshots, `intake_router.py` sorting current/future/lore, `provider_router.py` for CLIProxy/NanoGPT/BYOK, and `cost_ledger.py`).

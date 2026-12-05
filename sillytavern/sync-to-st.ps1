@@ -1,4 +1,4 @@
-﻿# sync-to-st.ps1 — Idempotent 1-command deployer from novel-manager into SillyTavern
+# sync-to-st.ps1 - Idempotent 1-command deployer from novel-manager into SillyTavern
 param(
     [string]$StRoot = "E:\SillyTavern",
     [string]$User = "default-user"

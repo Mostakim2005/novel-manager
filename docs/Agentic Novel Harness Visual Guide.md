@@ -4,8 +4,8 @@
 
 ---
 
-### [TYPE: Visual-Convention-Guide] | Aliases: legend, colors, arrows, obsidian mermaid
-> **1-Line Summary:** Color coding, arrow directionality, and plain-English rules derived from `.agent-templates` for Obsidian and GitHub Mermaid diagrams.
+### Visual Convention Guide
+Color coding, arrow directionality, and plain-English rules derived from `.agent-templates` for Obsidian and GitHub Mermaid diagrams.
 
 #### Color Coding Key (Across Every Diagram)
 - **Blue (`#1d4ed8`) — You Start Here / Trigger / Handoff:** Your voice input, button clicks, or cross-track handovers.
@@ -22,8 +22,8 @@
 
 ---
 
-### [TYPE: Flow-End-To-End-Overview] | Aliases: full workflow, start to finish, big picture
-> **1-Line Summary:** Complete start-to-finish flow from raw mixed inspiration through either the Two-Pass SFW Chapter Loop (with Mid-Scene Discovery Pivot, Firewall, and Subtext Scalpel) or NSFW Turn-by-Turn RP into snapshotted canon.
+### Flow End To End Overview
+Complete start-to-finish flow from raw mixed inspiration through either the Two-Pass SFW Chapter Loop (with Mid-Scene Discovery Pivot, Firewall, and Subtext Scalpel) or NSFW Turn-by-Turn RP into snapshotted canon.
 
 #### Plain-English Walkthrough
 1. You speak or type freely—mixing ideas meant for the **current chapter**, a **future chapter**, **public lore**, **secret plots**, **characters**, **factions**, or **dialogue**.
@@ -78,8 +78,8 @@ flowchart TB
 
 ---
 
-### [TYPE: Flow-Loop-1-Intake-And-Storage] | Aliases: hybrid storage, intake router, auto injection, lore graph, auto stubs
-> **1-Line Summary:** How unpredictable voice dictation routes into current/future/lore buckets with Just-in-Time 1-line stubs and automatic visibility-filtered context assembly.
+### Flow Loop 1 Intake And Storage
+How unpredictable voice dictation routes into current/future/lore buckets with Just-in-Time 1-line stubs and automatic visibility-filtered context assembly.
 
 #### Plain-English Walkthrough
 Because inspiration arrives all mixed together, the **Intake Router** sorts new facts by target (`current chapter`, `future chapter`, `public lore`, `secret plot`, `faction`, `character`) while creating tiny **1-line stubs** for minor new names—zero upfront form-filling. Your **creative beats and dialogue pass verbatim**. Every record in `canon.db` carries visibility tags and faction links so each agent receives *only* what it is allowed to know without reading whole Markdown files.
@@ -125,8 +125,8 @@ flowchart LR
 
 ---
 
-### [TYPE: Flow-Loop-2-SFW-Chapter-And-Reader] | Aliases: two pass loop, character pushback, blind reader, mits, firewall, scalpel
-> **1-Line Summary:** The Two-Pass SFW Chapter Loop with Mandatory 5th Lens, Mid-Scene Discovery Pivot, Advisor-Only Cast, Hidden-Motive Firewall, Subtext Scalpel, and Pre-Chapter Snapshots.
+### Flow Loop 2 SFW Chapter And Reader
+The Two-Pass SFW Chapter Loop with Mandatory 5th Lens, Mid-Scene Discovery Pivot, Advisor-Only Cast, Hidden-Motive Firewall, Subtext Scalpel, and Pre-Chapter Snapshots.
 
 #### Plain-English Walkthrough
 1. **Pass 1 (Advisor-Only Pushback):** Character & Faction agents evaluate the trial through **Five Mandatory Lenses (including Flaw Bias & Blind Spots)** and return read-only pushback and sample dialogue/moves. They **never write final prose**.
@@ -183,8 +183,8 @@ flowchart TB
 
 ---
 
-### [TYPE: Flow-Loop-3-NSFW-And-Media] | Aliases: nsfw mode, turn by turn, handover, image video pipeline
-> **1-Line Summary:** Isolated message-by-message NSFW roleplay (bridged via SillyTavern in Phases 1–3, native in Phase 4) with lean SFW handovers and NanoGPT image/video studio.
+### Flow Loop 3 NSFW And Media
+Isolated message-by-message NSFW roleplay (bridged via SillyTavern in Phases 1–3, native in Phase 4) with lean SFW handovers and NanoGPT image/video studio.
 
 #### Plain-English Walkthrough
 NSFW stays strictly **turn-by-turn** in its own isolated lane so explicit text never enters SFW prompts. During Phases 1–3, your working `E:\SillyTavern` dual-account setup (`st-cli` + `nanogpt-media-studio`) runs this lane while we build the SFW engine first; in Phase 4, the same turn-by-turn chat and 2-stage image/video controls move inside the unified Otaku-style Web UI.
@@ -226,8 +226,8 @@ flowchart LR
 
 ---
 
-### [TYPE: Flow-Loop-4-Models-And-Cost-Ledger] | Aliases: cheap models, cli proxy, cost tracking, telemetry, effort
-> **1-Line Summary:** Cheap-first model routing across CLIProxy, NanoGPT, and BYOK keys with live 4-level token and USD cost accounting.
+### Flow Loop 4 Models And Cost Ledger
+Cheap-first model routing across CLIProxy, NanoGPT, and BYOK keys with live 4-level token and USD cost accounting.
 
 ```mermaid
 flowchart LR
@@ -260,8 +260,8 @@ flowchart LR
 
 ---
 
-### [TYPE: Author-Craft-Critique] | Aliases: critique, improvements, real authors, writing craft, bottlenecks
-> **1-Line Summary:** Six real-novelist craft gaps identified during architecture review—and the finalized design fixes adopted into `docs/Agentic Novel Harness.md`.
+### Author Craft Critique
+Six real-novelist craft gaps identified during architecture review—and the finalized design fixes adopted into `docs/Agentic Novel Harness.md`.
 
 1. **"Committee Drift" (Overly Rational Cast) — *ADOPTED*:**
    - *Fix:* Elevated **Flaw Bias & Blind Spots** to a mandatory **5th Lens** in [AGENTS.md](file:///c:/Users/kazir/Documents/Agentic%20Harness/Novel%20Manager/AGENTS.md) and Concordia/TinyTroupe-style schemas so characters act from pride, wounds, and prejudice rather than cold game theory.

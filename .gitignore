@@ -17,3 +17,5 @@ story/*
 
 # Temporary & local logs
 *.log
+.ci-logs/
+.ci-report/

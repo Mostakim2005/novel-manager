@@ -1,12 +1,12 @@
-# Architecture
+# System Architecture (`ARCHITECTURE.md`)
+A unified writing engine and portable SillyTavern automation stack: craft guides, showrunner bibles, and `st-cli` tooling in one Git repository. *(Verification commands live in root `AGENTS.md`.)*
 
-## [TYPE: System-Map] | Aliases: overview, map, stack
-> **1-Line Summary:** A unified writing engine and portable SillyTavern automation stack: craft guides, showrunner bibles, and `st-cli` tooling in one single Git repository.
+## 1. System Map
 
 | Area | Role |
 |---|---|
 | `AGENTS.md` | Standing instruction set for the agent; Zero-Middleman and Four-Phase Collaboration Loop. |
-| `new-premise-and-tone.md` | Setup interview recipe for new story Showrunner bibles. |
+| `new-story.md` | Setup interview recipe for new story Showrunner bibles. |
 | `reader.md` | Prompt for the isolated Phase C Blind Reader audit chat. |
 | `writing-guides/` | On-demand craft references: `character-craft.md`, `scene-craft.md`, `story-architecture.md`, `historical-realism.md`. |
 | `prose-examples/` | Worked examples teaching voice, rhythm, and tone by demonstration. |
@@ -15,11 +15,11 @@
 | `story/example-story/` | Read-only Showrunner template blueprint (tracked in Git). |
 | `sillytavern/st-cli/` | CLI-Anything agent automation tool (`st-cli`) for headless SillyTavern control. |
 | `sillytavern/plugin/` | Native SillyTavern server plugin (`st-cli-bridge`) exposing REST endpoints. |
-| `sillytavern/extension/` | Frontend extensions (`st-cli-bridge`, `novel-manager-st`). |
+| `sillytavern/extension/` | Frontend extensions (`st-cli-bridge`, `novel-manager-st`, `nanogpt-media-studio`). |
 | `sillytavern/config-templates/` | `model-tiers.json` and gateway configuration templates. |
 
-## [TYPE: Subsystem-Mechanics] | Aliases: pipeline, phases, detour
-> **1-Line Summary:** Work flows through four phases with Scoped Detours in Phase A and a human decision gate before canon lock.
+## 2. Four-Phase Pipeline & Scoped Detours
+Work flows through four phases with Scoped Detours in Phase A and a human decision gate before canon lock.
 
 ```mermaid
 flowchart TD
@@ -49,21 +49,18 @@ flowchart TD
 ```
 
 - **Phase A (Play & 2-Account Handover):** Zero-middleman live roleplay in SillyTavern (`http://127.0.0.1:8005`).
-  - **`Novel - SFW Co-Author` (`default-user`):** Pure SFW co-authoring (`Iron and Blood`, etc.) locked via `CharacterLocks` to `Hydrogen - Medium` + `<story>-canon` (only `arc*` and latest chapter summary `constant: true`). Uses 8 effort-pinned CLIProxy profiles (`Hydrogen Med/High/xHigh`, `Neon Med/High/xHigh`, `Sonnet 5.5 Med`, `Opus 5.5 Med`). Click **Pack Handover → NSFW** to copy a compact ~450-word brief, and **Paste SFW Return** to resume cleanly after an explicit scene.
-  - **`NSFW Novel - Solo & Media` (`sfw-nsfw-novel`):** Completely isolated passwordless account with `novel-manager-st` disabled and `nanogpt-media-studio` enabled, running 6 community-vetted uncensored NanoGPT text profiles + dual image pipeline (cheap \$0.0034 draft → reference-guided i2i upgrade) + progressive video pipeline (short 480p 5s → longer 720p/1080p) + autonomous LLM `ToolManager` web tools (`web_search_free`, `scrape_webpage_free` via `/media/web-lookup`) + Basic/Advanced UI mode toggle + ready-made Quick Replies.
+  - **`Novel - SFW Co-Author` (`default-user`):** Pure SFW co-authoring locked via `CharacterLocks` to `Hydrogen - Medium` + `<story>-canon` (only `arc*` and latest chapter summary `constant: true`). Uses 8 effort-pinned CLIProxy profiles (`Hydrogen Med/High/xHigh`, `Neon Med/High/xHigh`, `Sonnet 5.5 Med`, `Opus 5.5 Med`). Click **Pack Handover → NSFW** to copy a ~450-word brief, and **Paste SFW Return** to resume cleanly after an explicit scene.
+  - **`NSFW Novel - Solo & Media` (`sfw-nsfw-novel`):** Isolated passwordless account with `novel-manager-st` disabled and `nanogpt-media-studio` enabled, running community-vetted uncensored NanoGPT text profiles, dual image pipeline, progressive video pipeline, autonomous LLM `ToolManager` web tools (`/media/web-lookup`), Basic/Advanced UI mode toggle, and Quick Replies.
 - **Phase B (Compile):** Compile beats into integer chapters (`ch01.md`) or companion `.5` interludes (`ch01.5-interlude-<name>.md`).
 - **Phase C (Audit):** Zero-context Blind Reader Audit (`reader.md` on isolated `X-Session-ID`) + `prose_lint.py`.
 - **Phase D (Lock & Sync):** Update `summaries/` and `session-status.md`, then run `st-cli novel sync <story>`.
 
-## [TYPE: Extension-Recipes] | Aliases: how to extend, adding things
-> **1-Line Summary:** Extend stories under `story/<story-name>/` and model tiers via `model-tiers.json`.
+## 3. Extension Recipes
+- **New story:** Follow `new-story.md`; copy the layout from `story/example-story/` and never edit the blueprint.
+- **Model Tiers:** Configure `workhorse`, `prose`, `nsfw`, or `librarian` in `sillytavern/config-templates/model-tiers.json` or swap live via `st-cli models tier set`.
+- **Deploy to SillyTavern:** Run `.\sillytavern\sync-to-st.ps1 -StRoot "E:\SillyTavern"`.
 
-- **New story:** follow `new-premise-and-tone.md`; copy the layout from `story/example-story/` and never edit the blueprint.
-- **Model Tiers:** configure `workhorse`, `prose`, `nsfw`, or `librarian` in `sillytavern/config-templates/model-tiers.json` or swap live via `st-cli models tier set`.
-- **Deploy to SillyTavern:** run `.\sillytavern\sync-to-st.ps1 -StRoot "E:\SillyTavern"`.
-
-## [TYPE: Planned-Harness-Architecture] | Aliases: agentic novel harness, two-pass chapter pipeline, hybrid storage
-> **1-Line Summary:** Target evolution unifying an Otaku-style editorial Web UI, hybrid SQLite+Markdown auto-resolving storage, a Two-Pass Chapter-Wise SFW multi-agent loop, and turn-by-turn NSFW + Media generation.
-
-- **Full Specification & Visual Flowcharts:** See `docs/Agentic Novel Harness.md` and `docs/Agentic Novel Harness Visual Guide.md` (`[TYPE: Handover-Executive-Summary]`, `[TYPE: Hybrid-Structured-Storage]`, `[TYPE: Two-Track-Middle-Brain]`, `[TYPE: Author-Craft-Critique]`).
-- **Key Track Split & Execution Upgrades:** SFW mode evolves into a **Two-Pass Chapter-Wise Multi-Agent Loop** with mixed-inspiration Intake Routing + Just-in-Time 1-line stubs, mandatory **5th Lens (`Flaw Bias & Blind Spots`)**, **Advisor-Only Cast** (never writing final prose), **Mid-Scene Discovery Pivots (`MITS`)**, **Hidden-Motive Firewall + Subtext Scalpel**, `reader.md` (with optional 1–2 recent locked chapter excerpts), and **Pre-Chapter Snapshot Branching**—while `E:\SillyTavern` stays bridged for turn-by-turn NSFW + Media Studio during Phases 1–3 until integrated in Phase 4.
+## 4. Planned Agentic Novel Harness Architecture
+Target evolution unifying an Otaku-style editorial Web UI, hybrid SQLite+Markdown auto-resolving storage, a Two-Pass Chapter-Wise SFW multi-agent loop, and turn-by-turn NSFW + Media generation.
+- **Full Specification & Visual Flowcharts:** See `docs/Agentic Novel Harness.md` and `docs/Agentic Novel Harness Visual Guide.md`.
+- **Key Execution Upgrades:** SFW mode evolves into a **Two-Pass Chapter-Wise Multi-Agent Loop** with mixed-inspiration Intake Routing + Just-in-Time 1-line stubs, mandatory **5th Lens (`Flaw Bias & Blind Spots`)**, **Advisor-Only Cast**, **Mid-Scene Discovery Pivots (`MITS`)**, **Hidden-Motive Firewall + Subtext Scalpel**, `reader.md` (with optional 1–2 recent locked chapter excerpts), and **Pre-Chapter Snapshot Branching**—while `E:\SillyTavern` stays bridged for turn-by-turn NSFW + Media Studio during Phases 1–3.

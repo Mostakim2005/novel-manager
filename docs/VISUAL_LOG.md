@@ -1,7 +1,7 @@
 # Visual Log
 
-## [TYPE: Visual-Writing-Pipeline] | Aliases: flowchart, phases, pipeline
-> **1-Line Summary:** One pass through the engine: play, compile, audit, lock, then repeat with compressed arc summaries.
+## Visual Writing Pipeline
+One pass through the engine: play, compile, audit, lock, then repeat with compressed arc summaries.
 
 ```mermaid
 flowchart TD
@@ -38,8 +38,8 @@ flowchart TD
 
 **Plain-English explanation:** The human picks a story and the agent checks whether it exists. If not, the setup interview builds it. Then the two of them play scenes, the agent turns those scenes into a chapter, a fresh Reader chat audits the draft, and the human decides what to fix. Only after approval is the chapter locked. Every few chapters the summaries are squeezed into one arc summary so the Reader does not run out of room.
 
-## [TYPE: Visual-Reference-Loading] | Aliases: flowchart, on-demand loading
-> **1-Line Summary:** Reference files are opened only when their own trigger fires, never at session start.
+## Visual Reference Loading
+Reference files are opened only when their own trigger fires, never at session start.
 
 ```mermaid
 flowchart TD
@@ -76,7 +76,7 @@ flowchart TD
 
 **Plain-English explanation:** At the start of a session the agent reads only the standing rules and the live story state. Everything else stays closed until the task actually needs it: introducing a character, stepping back between arcs, stress-testing a scheme, compiling a chapter, or following the human's request to borrow from a published book. This keeps the active story in the foreground.
 
-## [TYPE: Visual-Log-Migration] | Aliases: repository rename, migration
-> **1-Line Summary:** The repository was renamed and repopulated while keeping its Git history.
+## Visual Log Migration
+The repository was renamed and repopulated while keeping its Git history.
 
 GitHub renamed `novel-writing` to `novel-manager`. A single commit deleted the old framework files and added this engine, so earlier commits remain reachable and the old URL redirects. No version tag or release was created.
