@@ -5,7 +5,7 @@
 ---
 
 ### Visual Convention Guide
-Color coding, arrow directionality, and plain-English rules derived from `.agent-templates` for Obsidian and GitHub Mermaid diagrams.
+Color coding, arrow directionality, and plain-English rules derived from `.agent-framework` for Obsidian and GitHub Mermaid diagrams.
 
 #### Color Coding Key (Across Every Diagram)
 - **Blue (`#1d4ed8`) — You Start Here / Trigger / Handoff:** Your voice input, button clicks, or cross-track handovers.
