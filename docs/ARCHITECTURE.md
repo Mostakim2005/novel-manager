@@ -11,12 +11,12 @@ A unified writing engine and portable SillyTavern automation stack: craft guides
 | `writing-guides/` | On-demand craft references: `character-craft.md`, `scene-craft.md`, `story-architecture.md`, `historical-realism.md`. |
 | `prose-examples/` | Worked examples teaching voice, rhythm, and tone by demonstration. |
 | `reference-novels/` | Optional shelf of readings about published works; never auto-loaded. |
-| `scripts/prose_lint.py` | Post-draft mechanical formatting cleanup (quotes, dashes, banned terms). |
+| `scripts/prose_lint.py` | Post-draft atomic mechanical formatting cleanup (`scripts/prose_lint.py :: main`). |
 | `story/example-story/` | Read-only Showrunner template blueprint (tracked in Git). |
-| `sillytavern/st-cli/` | CLI-Anything agent automation tool (`st-cli`) for headless SillyTavern control. |
-| `sillytavern/plugin/` | Native SillyTavern server plugin (`st-cli-bridge`) exposing REST endpoints. |
-| `sillytavern/extension/` | Frontend extensions (`st-cli-bridge`, `novel-manager-st`, `nanogpt-media-studio`). |
-| `sillytavern/config-templates/` | `model-tiers.json` and gateway configuration templates. |
+| `sillytavern/st-cli/` | Headless Python CLI (`sillytavern/st-cli/cli.py :: main`) and atomic disk/sync modules (`sillytavern/st-cli/src/st_cli/disk.py :: atomic_write_json`, `sillytavern/st-cli/src/st_cli/novel_sync.py :: sync_story`). |
+| `sillytavern/plugin/` | Native SillyTavern server plugin (`sillytavern/plugin/st-cli-bridge/index.mjs :: init`) exposing REST routes (`sillytavern/plugin/st-cli-bridge/routes/bridge.mjs :: registerBridgeRoutes`, `sillytavern/plugin/st-cli-bridge/routes/novel.mjs :: registerNovelRoutes`, `sillytavern/plugin/st-cli-bridge/routes/media.mjs :: registerMediaRoutes`, `sillytavern/plugin/st-cli-bridge/lib/config.mjs :: resolveInside`, `sillytavern/plugin/st-cli-bridge/lib/llm.mjs :: callTierLLM`). |
+| `sillytavern/extension/` | Frontend extensions (`sillytavern/extension/st-cli-bridge/index.js :: pollCommands`, `sillytavern/extension/novel-manager-st/index.js :: packHandoverForNsfwAccount`, `sillytavern/extension/nanogpt-media-studio/index.js :: stopVideoPolling`). |
+| `sillytavern/config-templates/model-tiers.json` | Single source of truth for model tiers (`workhorse`, `prose`, `nsfw`, `librarian`) and gateway endpoints. |
 
 ## 2. Four-Phase Pipeline & Scoped Detours
 Work flows through four phases with Scoped Detours in Phase A and a human decision gate before canon lock.
@@ -30,9 +30,9 @@ flowchart TD
   classDef audit fill:#2e3440,stroke:#d08770,stroke-width:2px,color:#eceff4;
 
   Human["Human Play / Dictation"]:::human
-  Narrator["SFW Story Mode (SFW - Gemini 4 Neon / CLIProxy)"]:::narrator
-  Handover["Pack Lean Handover (Librarian)"]:::detour
-  NSFW["NSFW Mode (<story>-nsfw / NanoGPT Uncensored)"]:::detour
+  Narrator["SFW Story Mode (workhorse: Hydrogen Med / CLIProxy)"]:::narrator
+  Handover["Pack Lean Handover (librarian tier)"]:::detour
+  NSFW["NSFW Mode (<story>-nsfw / nsfw tier)"]:::detour
   ReturnDelta["NSFW -> SFW Emotional Delta + Archive"]:::detour
   Compile["Phase B: Chapter Compiler"]:::compiler
   Audit["Phase C: Blind Reader Audit"]:::audit
@@ -48,19 +48,19 @@ flowchart TD
   Audit -->|Triage & Lint| Lock
 ```
 
-- **Phase A (Play & 2-Account Handover):** Zero-middleman live roleplay in SillyTavern (`http://127.0.0.1:8005`).
-  - **`Novel - SFW Co-Author` (`default-user`):** Pure SFW co-authoring locked via `CharacterLocks` to `Hydrogen - Medium` + `<story>-canon` (only `arc*` and latest chapter summary `constant: true`). Uses 8 effort-pinned CLIProxy profiles (`Hydrogen Med/High/xHigh`, `Neon Med/High/xHigh`, `Sonnet 5.5 Med`, `Opus 5.5 Med`). Click **Pack Handover → NSFW** to copy a ~450-word brief, and **Paste SFW Return** to resume cleanly after an explicit scene.
-  - **`NSFW Novel - Solo & Media` (`sfw-nsfw-novel`):** Isolated passwordless account with `novel-manager-st` disabled and `nanogpt-media-studio` enabled, running community-vetted uncensored NanoGPT text profiles, dual image pipeline, progressive video pipeline, autonomous LLM `ToolManager` web tools (`/media/web-lookup`), Basic/Advanced UI mode toggle, and Quick Replies.
+- **Phase A (Play & 2-Account Handover):** Zero-middleman live roleplay in SillyTavern (`http://127.0.0.1:8005`). Concrete model IDs live in `sillytavern/config-templates/model-tiers.json`:
+  - **`Novel - SFW Co-Author` (`default-user`):** Pure SFW co-authoring locked via `CharacterLocks` to the `workhorse` profile (`Hydrogen - Medium`) + `<story>-canon` (only `arc*` and latest chapter summary `constant: true`). Click **Pack Handover → NSFW** to copy a ~450-word brief, and **Paste SFW Return** to resume cleanly after an explicit scene.
+  - **`NSFW Novel - Solo & Media` (`sfw-nsfw-novel`):** Isolated passwordless account with `novel-manager-st` disabled and `nanogpt-media-studio` enabled, running uncensored NanoGPT text profiles (`nsfw` tier), dual image pipeline, progressive video pipeline, SSRF-guarded local Python web tools (`/media/web-lookup`), Basic/Advanced UI mode toggle, and Quick Replies.
 - **Phase B (Compile):** Compile beats into integer chapters (`ch01.md`) or companion `.5` interludes (`ch01.5-interlude-<name>.md`).
-- **Phase C (Audit):** Zero-context Blind Reader Audit (`reader.md` on isolated `X-Session-ID`) + `prose_lint.py`.
+- **Phase C (Audit):** Zero-context Blind Reader Audit (`reader.md` on isolated `X-Session-ID`, optionally including the last 1–2 locked chapter excerpts) + `prose_lint.py`.
 - **Phase D (Lock & Sync):** Update `summaries/` and `session-status.md`, then run `st-cli novel sync <story>`.
 
 ## 3. Extension Recipes
 - **New story:** Follow `new-story.md`; copy the layout from `story/example-story/` and never edit the blueprint.
 - **Model Tiers:** Configure `workhorse`, `prose`, `nsfw`, or `librarian` in `sillytavern/config-templates/model-tiers.json` or swap live via `st-cli models tier set`.
-- **Deploy to SillyTavern:** Run `.\sillytavern\sync-to-st.ps1 -StRoot "E:\SillyTavern"`.
+- **Deploy to SillyTavern:** Run `.\sillytavern\sync-to-st.ps1 -StRoot "E:\SillyTavern"` (deploys `st-cli-bridge` server plugin, all 3 UI extensions including `nanogpt-media-studio`, presets, and `model-tiers.json`).
 
 ## 4. Planned Agentic Novel Harness Architecture
-Target evolution unifying an Otaku-style editorial Web UI, hybrid SQLite+Markdown auto-resolving storage, a Two-Pass Chapter-Wise SFW multi-agent loop, and turn-by-turn NSFW + Media generation.
+Target evolution unifying a clean-room Otaku-style editorial Web UI (`http://127.0.0.1:8010`), hybrid SQLite+Markdown auto-resolving storage, a pure-Python `asyncio` Two-Pass Chapter-Wise SFW multi-agent loop, headless CLI parity (`novel-harness`), and turn-by-turn NSFW + Media generation.
 - **Full Specification & Visual Flowcharts:** See `docs/Agentic Novel Harness.md` and `docs/Agentic Novel Harness Visual Guide.md`.
-- **Key Execution Upgrades:** SFW mode evolves into a **Two-Pass Chapter-Wise Multi-Agent Loop** with mixed-inspiration Intake Routing + Just-in-Time 1-line stubs, mandatory **5th Lens (`Flaw Bias & Blind Spots`)**, **Advisor-Only Cast**, **Mid-Scene Discovery Pivots (`MITS`)**, **Hidden-Motive Firewall + Subtext Scalpel**, `reader.md` (with optional 1–2 recent locked chapter excerpts), and **Pre-Chapter Snapshot Branching**—while `E:\SillyTavern` stays bridged for turn-by-turn NSFW + Media Studio during Phases 1–3.
+- **Key Execution Upgrades:** SFW mode evolves into a **Two-Pass Chapter-Wise Multi-Agent Loop** backed by `canon.db` (`PRAGMA user_version` migrations, `VACUUM INTO` snapshots, SHA-256 Markdown ownership split), mixed-inspiration Intake Triage + Just-in-Time 1-line stubs (`aliases[]` + `merge_entities`), mandatory **5th Lens (`Flaw Bias & Blind Spots`)**, **Advisor-Only Cast** returning strict JSON Schema, Delta-Scoped Pass 2 (with 1-click skip), inline **Mid-Scene Discovery Pivots (`MITS` `FreezePrefix`)**, schema-enforced **Hidden-Motive Firewall** + **Defect-Driven Subtext Scalpel Diff**, `reader.md` (with optional 1–2 recent locked chapter excerpts), and localhost security/UI ergonomics (`X-Harness-Token`, DOMPurify + CSP, local fonts, Focus Mode hiding telemetry)—while `E:\SillyTavern` stays bridged for turn-by-turn NSFW + Media Studio during Phases 1–3.

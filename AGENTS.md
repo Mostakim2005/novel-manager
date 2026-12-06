@@ -5,6 +5,7 @@
 * **SillyTavern Bridge / Play Host:** `http://127.0.0.1:8005` (`E:\SillyTavern`; sync extensions/plugin with `.\sillytavern\sync-to-st.ps1 -StRoot "E:\SillyTavern"`)
 * **Backup Before Config Mutations:** `st-cli backup create --json`
 * **Run `st-cli` Unit Tests:** `python -m unittest discover -s sillytavern/st-cli/tests -v`
+* **Run `st-cli-bridge` Security Tests:** `node --test sillytavern/plugin/st-cli-bridge/test/bridge_security.test.mjs`
 * **Prose Copy-Edit Lint:** `python scripts/prose_lint.py <chapter-file> --fix`
 * **If Broken:** Run `python -m unittest discover -s sillytavern/st-cli/tests -v` and `python scripts/validate-repo.py`; check Section 5 traps and `docs/DECISIONS_AND_TRAPS.md` before changing code.
 
@@ -19,7 +20,7 @@
 
 ## 3. Verification & Build Commands
 * **Node Syntax Check:** `node --check` across `sillytavern/plugin/st-cli-bridge/**/*.mjs` and `sillytavern/extension/**/*.js`
-* **Unit Tests:** `python -m unittest discover -s sillytavern/st-cli/tests -v`
+* **Unit Tests:** `python -m unittest discover -s sillytavern/st-cli/tests -v` and `node --test sillytavern/plugin/st-cli-bridge/test/bridge_security.test.mjs`
 * **Prose Lint:** `python scripts/prose_lint.py <chapter-file> --fix`
 * **Structure & Hygiene:** `python scripts/validate-repo.py`
 

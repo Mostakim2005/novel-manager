@@ -2,6 +2,7 @@ import json
 import os
 import urllib.request
 from .csrf import STHttpClient
+from .disk import atomic_write_json
 
 DEFAULT_CPA_URL = "http://127.0.0.1:8317/v1"
 
@@ -24,16 +25,14 @@ def load_tiers_disk(st_root: str, user: str) -> dict:
             "workhorse": {"label": "SFW Story (Hydrogen Med)", "profile": "Hydrogen - Medium", "gateway": "cliproxy", "model": "gemini-4-hydrogen-xhigh", "default_detour_messages": None},
             "prose": {"label": "SFW Prose (Sonnet 5.5 Med)", "profile": "Sonnet 5.5 - Medium", "gateway": "cliproxy", "model": "claude-sonnet-5-5-high", "default_detour_messages": 6},
             "nsfw": {"label": "NSFW Account Default (DeepSeek Heretic)", "profile": "NSFW - 2. Reliable Budget (DeepSeek V4.1 Heretic)", "gateway": "nanogpt", "model": "pqhaz/DeepSeek-V4.1-Flash-1017-heretic", "default_detour_messages": 8},
-            "librarian": {"label": "Background Helper (Neon)", "profile": "Neon - Medium", "gateway": "cliproxy", "model": "gemini-3.8-flash-high", "default_detour_messages": None}
+            "librarian": {"label": "Background Helper (Neon)", "profile": "Neon - Medium", "gateway": "cliproxy", "model": "gemini-4-neon-xhigh", "default_detour_messages": None}
         }
     }
 
 
 def save_tiers_disk(data: dict, st_root: str, user: str) -> None:
     p = get_tiers_file(st_root, user)
-    os.makedirs(os.path.dirname(p), exist_ok=True)
-    with open(p, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=4, ensure_ascii=False)
+    atomic_write_json(p, data)
 
 
 def discover_models(url: str = "http://127.0.0.1:8005", st_root: str = r"E:\SillyTavern", user: str = "default-user") -> dict:

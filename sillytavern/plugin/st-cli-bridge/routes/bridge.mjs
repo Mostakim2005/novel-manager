@@ -3,6 +3,7 @@ import path from 'node:path';
 import {
     ST_ROOT,
     DATA_DIR,
+    atomicWriteFileSync,
     getNovelManagerRoot,
     loadTiers,
     saveTiers,
@@ -178,7 +179,7 @@ export function registerBridgeRoutes(router, pluginInfo) {
             fs.mkdirSync(presetDir, { recursive: true });
             const presetPath = path.join(presetDir, `${clean}.json`);
             if (fs.existsSync(presetPath)) fs.copyFileSync(presetPath, `${presetPath}.bak`);
-            fs.writeFileSync(presetPath, JSON.stringify(preset, null, 4), 'utf8');
+            atomicWriteFileSync(presetPath, JSON.stringify(preset, null, 4), 'utf8');
             res.json({ success: true, name: clean, path: presetPath });
         } catch (e) {
             res.status(500).json({ error: String(e) });
@@ -267,9 +268,7 @@ export function registerBridgeRoutes(router, pluginInfo) {
             if (fs.existsSync(settingsPath)) {
                 const settings = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
                 upsertProfileInSettings(settings, tiers.tiers[tier].profile, tiers.tiers[tier], model);
-                const tmp = `${settingsPath}.tmp.${process.pid}`;
-                fs.writeFileSync(tmp, JSON.stringify(settings, null, 4), 'utf8');
-                fs.renameSync(tmp, settingsPath);
+                atomicWriteFileSync(settingsPath, JSON.stringify(settings, null, 4), 'utf8');
             }
 
             res.json({ success: true, tier: tiers.tiers[tier] });

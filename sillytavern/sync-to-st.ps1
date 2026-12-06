@@ -41,6 +41,15 @@ if (Test-Path $extNmSrc) {
     Write-Host "  [OK] Novel Manager UI Extension deployed -> $extNmDst" -ForegroundColor Green
 }
 
+# 3b. UI Extension: nanogpt-media-studio
+$extMediaSrc = Join-Path $scriptDir "extension\nanogpt-media-studio"
+$extMediaDst = Join-Path $dataDir "extensions\nanogpt-media-studio"
+if (Test-Path $extMediaSrc) {
+    New-Item -ItemType Directory -Force -Path $extMediaDst | Out-Null
+    Copy-Item -Path "$extMediaSrc\*" -Destination $extMediaDst -Recurse -Force
+    Write-Host "  [OK] NanoGPT Media Studio Extension deployed -> $extMediaDst" -ForegroundColor Green
+}
+
 # 4. Presets
 $presetSrc = Join-Path $scriptDir "presets"
 $presetDst = Join-Path $dataDir "OpenAI Settings"

@@ -193,5 +193,47 @@ class TestSTCli(unittest.TestCase):
         self.assertEqual(client.base_url, "http://127.0.0.1:8000")
         self.assertIsNone(client._csrf_token)
 
+    def test_atomic_write_no_bom(self):
+        from st_cli.disk import atomic_write_json
+        target = os.path.join(self.test_dir, "atomic.json")
+        atomic_write_json(target, {"ok": True, "text": "héllo"})
+        with open(target, "rb") as f:
+            raw = f.read()
+        self.assertFalse(raw.startswith(b"\xef\xbb\xbf"))
+        self.assertEqual(json.loads(raw.decode("utf-8"))["text"], "héllo")
+        leftovers = [n for n in os.listdir(self.test_dir) if n.startswith(".tmp_")]
+        self.assertEqual(leftovers, [])
+
+    def test_prose_lint_fix_and_banned_words(self):
+        import subprocess
+        repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+        lint_py = os.path.join(repo_root, "scripts", "prose_lint.py")
+        chap = os.path.join(self.test_dir, "ch01.md")
+        with open(chap, "w", encoding="utf-8") as f:
+            f.write("# Chapter 1\n\n\u201cHello,\u201d she said, avoiding leverage.\n")
+
+        proc_fix = subprocess.run(
+            [sys.executable, lint_py, chap, "--fix", "--banned-words", "leverage"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc_fix.returncode, 1)
+        self.assertIn("Fixed 2 curly quote(s).", proc_fix.stdout)
+        self.assertIn("banned word 'leverage'", proc_fix.stdout)
+
+        with open(chap, "rb") as f:
+            raw = f.read()
+        self.assertFalse(raw.startswith(b"\xef\xbb\xbf"))
+        self.assertIn('"Hello,"', raw.decode("utf-8"))
+
+        proc_clean = subprocess.run(
+            [sys.executable, lint_py, chap],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc_clean.returncode, 0)
+
 if __name__ == "__main__":
     unittest.main()

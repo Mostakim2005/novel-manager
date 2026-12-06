@@ -4,6 +4,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import {
     DATA_DIR,
+    atomicWriteFileSync,
     getNovelManagerRoot,
     getNanoGptKey,
     loadTiers,
@@ -138,7 +139,7 @@ ${recentBeats}`;
                 fs.mkdirSync(nsfwDir, { recursive: true });
                 const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 16);
                 savedPath = resolveInside(nsfwDir, `nsfw-${stamp}.md`);
-                fs.writeFileSync(savedPath, `# Isolated Explicit Scene (${baseStory} — ${stamp})\n\n${recentBeats}\n`, 'utf8');
+                atomicWriteFileSync(savedPath, `# Isolated Explicit Scene (${baseStory} — ${stamp})\n\n${recentBeats}\n`, 'utf8');
             }
 
             const prompt = `Read the isolated scene below and produce a strictly SFW, non-explicit **Canon & Emotional Progression Delta** (max 220 words) so the main SFW story model can continue seamlessly without reading explicit prose or triggering content filters.
@@ -212,7 +213,7 @@ Return ONLY valid JSON with keys: "name", "description", "personality", "scenari
                     const outDir = path.join(DATA_DIR, 'characters');
                     fs.mkdirSync(outDir, { recursive: true });
                     savedFile = resolveInside(outDir, `${slug}.json`);
-                    fs.writeFileSync(savedFile, JSON.stringify(cardObj, null, 4), 'utf8');
+                    atomicWriteFileSync(savedFile, JSON.stringify(cardObj, null, 4), 'utf8');
                 } catch (_) {}
             }
 
@@ -230,7 +231,7 @@ Return ONLY valid JSON with keys: "name", "description", "personality", "scenari
 
             const { model, prompt, duration, aspect_ratio, image_url } = req.body || {};
             const tiers = loadTiers();
-            const chosenModel = model || tiers.tiers?.nsfw?.video_model;
+            const chosenModel = model || tiers.tiers?.nsfw?.video_draft_model || tiers.tiers?.nsfw?.video_model;
             if (!chosenModel || !prompt) {
                 return res.status(400).json({ error: 'Provide video model and prompt' });
             }
@@ -352,7 +353,7 @@ ${beats}`;
             const chapDir = resolveInside(path.join(getNovelManagerRoot(), 'story', cleanStory), 'chapters');
             fs.mkdirSync(chapDir, { recursive: true });
             const targetPath = resolveInside(chapDir, filename);
-            fs.writeFileSync(targetPath, result.content, 'utf8');
+            atomicWriteFileSync(targetPath, result.content, 'utf8');
 
             res.json({ success: true, model: result.model, path: targetPath, filename, draft: result.content });
         } catch (e) {
@@ -363,16 +364,18 @@ ${beats}`;
     // Blind Reader Audit (reads actual chapterFile or chapterDraft; strictly excludes backstage)
     router.post('/novel/audit', async (req, res) => {
         try {
-            const { storyName, chapterFile, chapterDraft } = req.body || {};
+            const { storyName, chapterFile, chapterDraft, includeRecentExcerpts = true } = req.body || {};
             if (!storyName) return res.status(400).json({ error: 'Missing storyName' });
 
             const nmRoot = getNovelManagerRoot();
             const cleanStory = cleanStoryName(storyName);
             const storyDir = resolveInside(path.join(nmRoot, 'story'), cleanStory);
+            const chaptersDir = path.join(storyDir, 'chapters');
 
             let draftText = chapterDraft || '';
-            if (!draftText && chapterFile) {
-                const chapPath = resolveInside(path.join(storyDir, 'chapters'), safeName(chapterFile));
+            const safeChapName = chapterFile ? safeName(chapterFile) : '';
+            if (!draftText && safeChapName) {
+                const chapPath = resolveInside(chaptersDir, safeChapName);
                 if (!fs.existsSync(chapPath)) return res.status(404).json({ error: `Chapter not found: ${chapterFile}` });
                 draftText = fs.readFileSync(chapPath, 'utf8');
             }
@@ -391,11 +394,25 @@ ${beats}`;
                 }
             }
 
+            let excerptsText = '';
+            if (includeRecentExcerpts && fs.existsSync(chaptersDir)) {
+                const lockedFiles = fs.readdirSync(chaptersDir)
+                    .filter(f => f.endsWith('.md') && f !== safeChapName)
+                    .sort()
+                    .slice(-2);
+                for (const lf of lockedFiles) {
+                    const body = fs.readFileSync(path.join(chaptersDir, lf), 'utf8').trim();
+                    if (body) {
+                        excerptsText += `\n\n--- ${lf} (excerpt) ---\n` + body.slice(0, 2500);
+                    }
+                }
+            }
+
             const prompt = `${readerPrompt}
 
 CANON SUMMARIES SO FAR:
 ${summariesText || 'No prior summaries available.'}
-
+${excerptsText ? `\nRECENT LOCKED CHAPTER EXCERPTS (FOR RHYTHM & ECHO CHECKS):${excerptsText}\n` : ''}
 CURRENT CHAPTER DRAFT TO AUDIT:
 ${draftText}`;
 

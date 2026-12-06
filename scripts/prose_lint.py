@@ -7,8 +7,10 @@ Usage:
 --fix (alias --fix-quotes) replaces curly quotes with straight quotes. Everything else is report-only.
 """
 import argparse
+import os
 import re
 import sys
+import tempfile
 
 CURLY = {"\u201c": '"', "\u201d": '"', "\u2018": "'", "\u2019": "'"}
 EM_DASH = re.compile("\u2014|--")
@@ -48,8 +50,19 @@ def main():
     if args.fix and curly_count:
         for c, s in CURLY.items():
             text = text.replace(c, s)
-        with open(args.file, "w", encoding="utf-8", newline="") as f:
-            f.write(text)
+        target_dir = os.path.dirname(os.path.abspath(args.file)) or "."
+        fd, tmp_path = tempfile.mkstemp(prefix=".prose_lint_", dir=target_dir)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8", newline="") as f:
+                f.write(text)
+            os.replace(tmp_path, args.file)
+        except BaseException:
+            try:
+                if os.path.exists(tmp_path):
+                    os.unlink(tmp_path)
+            except OSError:
+                pass
+            raise
         lines = text.split("\n")
         print(f"Fixed {curly_count} curly quote(s).")
     elif curly_count:

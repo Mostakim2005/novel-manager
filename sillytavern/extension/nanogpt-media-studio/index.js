@@ -4,6 +4,30 @@ import { ToolManager } from '../../../tool-calling.js';
 
 let lastDraftImageDataUrl = '';
 let toolsRegistered = false;
+let activeVideoTimer = null;
+let isVideoPolling = false;
+let videoPollGeneration = 0;
+
+function isSafeMediaSrc(url, allowDataImage = false) {
+    const val = String(url || '').trim();
+    if (!val) return false;
+    if (allowDataImage && /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(val)) return true;
+    try {
+        const parsed = new URL(val, window.location.origin);
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    } catch (_) {
+        return false;
+    }
+}
+
+function stopVideoPolling() {
+    if (activeVideoTimer) {
+        clearInterval(activeVideoTimer);
+        activeVideoTimer = null;
+    }
+    isVideoPolling = false;
+    videoPollGeneration += 1;
+}
 
 function registerAutonomousWebTools() {
     if (toolsRegistered || !ToolManager?.registerFunctionTool) return;
@@ -230,10 +254,16 @@ function initStudioDrawer() {
         }
         if (data.b64_json) {
             lastDraftImageDataUrl = `data:image/png;base64,${data.b64_json}`;
-            previewEl.innerHTML = `<img src="${lastDraftImageDataUrl}" alt="Generated preview" />`;
-        } else if (data.url) {
+            const img = document.createElement('img');
+            img.src = lastDraftImageDataUrl;
+            img.alt = 'Generated preview';
+            previewEl.replaceChildren(img);
+        } else if (data.url && isSafeMediaSrc(data.url, false)) {
             lastDraftImageDataUrl = data.url;
-            previewEl.innerHTML = `<img src="${data.url}" alt="Generated preview" />`;
+            const img = document.createElement('img');
+            img.src = data.url;
+            img.alt = 'Generated preview';
+            previewEl.replaceChildren(img);
         }
         statusEl.textContent = data.saved_path ? `Done! Saved to ${data.saved_path}` : 'Done!';
     }
@@ -264,18 +294,43 @@ function initStudioDrawer() {
             statusEl.textContent = `Response: ${JSON.stringify(data)}`;
             return;
         }
+        stopVideoPolling();
+        const myGen = videoPollGeneration;
+        let attempts = 0;
+        const maxAttempts = 60;
         statusEl.textContent = `Rendering (runId=${runId})... polling every 5s`;
-        const timer = setInterval(async () => {
-            const sr = await fetch(`/api/plugins/st-cli-bridge/media/video-status?runId=${encodeURIComponent(runId)}&model=${encodeURIComponent(model)}`, { headers: apiHeaders(false) });
-            const sd = await sr.json();
-            const vidUrl = sd?.data?.video?.url || sd?.video?.url || sd?.url || sd?.output?.url;
-            if (vidUrl) {
-                clearInterval(timer);
-                statusEl.textContent = `Video ready: ${vidUrl}`;
-                previewEl.innerHTML += `<video controls src="${vidUrl}"></video>`;
-            } else if (sd?.status === 'failed' || sd?.error) {
-                clearInterval(timer);
-                statusEl.textContent = `Video failed: ${JSON.stringify(sd)}`;
+        activeVideoTimer = setInterval(async () => {
+            if (isVideoPolling || myGen !== videoPollGeneration) return;
+            attempts += 1;
+            if (attempts > maxAttempts) {
+                stopVideoPolling();
+                statusEl.textContent = `Video polling timed out after ${maxAttempts * 5}s (runId=${runId}).`;
+                return;
+            }
+            isVideoPolling = true;
+            try {
+                const sr = await fetch(`/api/plugins/st-cli-bridge/media/video-status?runId=${encodeURIComponent(runId)}&model=${encodeURIComponent(model)}`, { headers: apiHeaders(false) });
+                const sd = await sr.json();
+                if (myGen !== videoPollGeneration) return;
+                const vidUrl = sd?.data?.video?.url || sd?.video?.url || sd?.url || sd?.output?.url;
+                if (vidUrl && isSafeMediaSrc(vidUrl, false)) {
+                    stopVideoPolling();
+                    statusEl.textContent = `Video ready: ${vidUrl}`;
+                    const vid = document.createElement('video');
+                    vid.controls = true;
+                    vid.src = vidUrl;
+                    previewEl.appendChild(vid);
+                } else if (vidUrl) {
+                    stopVideoPolling();
+                    statusEl.textContent = 'Video completed with blocked non-HTTP(S) URL.';
+                } else if (sd?.status === 'failed' || sd?.error) {
+                    stopVideoPolling();
+                    statusEl.textContent = `Video failed: ${JSON.stringify(sd)}`;
+                }
+            } catch (err) {
+                statusEl.textContent = `Video status check error (retrying): ${String(err.message || err)}`;
+            } finally {
+                isVideoPolling = false;
             }
         }, 5000);
     });
@@ -291,6 +346,9 @@ jQuery(() => {
     setTimeout(mountAll, 1000);
     if (eventSource && event_types) {
         eventSource.on(event_types.APP_READY, mountAll);
-        eventSource.on(event_types.CHAT_CHANGED, mountAll);
+        eventSource.on(event_types.CHAT_CHANGED, () => {
+            stopVideoPolling();
+            mountAll();
+        });
     }
 });

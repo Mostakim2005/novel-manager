@@ -1,10 +1,32 @@
 import os
 import json
 import shutil
+import tempfile
 from datetime import datetime
 
 DEFAULT_ST_ROOT = r"E:\SillyTavern"
 DEFAULT_USER = "default-user"
+
+
+def atomic_write_text(path: str, text: str) -> None:
+    parent = os.path.dirname(os.path.abspath(path))
+    os.makedirs(parent, exist_ok=True)
+    fd, tmp_path = tempfile.mkstemp(prefix=".tmp_", dir=parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="") as f:
+            f.write(text)
+        os.replace(tmp_path, path)
+    except BaseException:
+        try:
+            if os.path.exists(tmp_path):
+                os.unlink(tmp_path)
+        except OSError:
+            pass
+        raise
+
+
+def atomic_write_json(path: str, data: dict) -> None:
+    atomic_write_text(path, json.dumps(data, indent=4, ensure_ascii=False))
 
 def get_user_dir(st_root: str = DEFAULT_ST_ROOT, user: str = DEFAULT_USER) -> str:
     return os.path.join(st_root, "data", user)
@@ -21,8 +43,7 @@ def load_settings(st_root: str = DEFAULT_ST_ROOT, user: str = DEFAULT_USER) -> d
 
 def save_settings(settings: dict, st_root: str = DEFAULT_ST_ROOT, user: str = DEFAULT_USER) -> None:
     path = get_settings_path(st_root, user)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(settings, f, indent=4, ensure_ascii=False)
+    atomic_write_json(path, settings)
 
 def create_backup(st_root: str = DEFAULT_ST_ROOT, user: str = DEFAULT_USER) -> dict:
     settings_path = get_settings_path(st_root, user)
@@ -146,8 +167,7 @@ def upsert_preset(file_or_name: str, preset_data: dict = None, st_root: str = DE
         dst = os.path.join(preset_dir, f"{safe_name}.json")
         if os.path.isfile(dst):
             shutil.copy2(dst, f"{dst}.bak")
-        with open(dst, "w", encoding="utf-8") as f:
-            json.dump(preset_data, f, indent=4, ensure_ascii=False)
+        atomic_write_json(dst, preset_data)
         return dst
     else:
         if not os.path.isfile(file_or_name):

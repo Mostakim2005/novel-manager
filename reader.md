@@ -7,7 +7,7 @@ This file is for a second chat, separate from the one where the story is written
 3. *(Optional, for prose rhythm & tonal echo checks)* The **last 1–2 locked chapter texts** (or their opening/closing scenes) from `story/<story-name>/chapters/`.
 4. The **Current Chapter Draft** to be audited.
 
-Do not paste `secret-plots-and-offscreen-public-world-lore.md`, character sheets, or author notes. The point is a reader who knows only what has appeared on the page.
+Do not paste `secret-plots-and-offscreen-world.md`, `public-world-lore.md`, character sheets, or author notes. The point is a reader who knows only what has appeared on the page.
 
 ---
 

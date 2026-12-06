@@ -31,27 +31,52 @@ function apiHeaders(isJson = true) {
         : { ...getRequestHeaders() };
 }
 
+function escapeHtml(text) {
+    return String(text ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 function showProposalModal(title, content, options = {}) {
     const { onApply, applyLabel = 'Apply Changes', copyText = null } = typeof options === 'function'
         ? { onApply: options }
         : options;
 
+    const prevFocus = document.activeElement;
     const overlay = document.createElement('div');
     overlay.className = 'nm-modal-overlay';
-    const escaped = String(content || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
     overlay.innerHTML = `
         <div class="nm-modal-content">
-            <h3 style="margin: 0; color: #88c0d0;">${title}</h3>
-            <div class="nm-modal-body">${escaped}</div>
+            <h3 style="margin: 0; color: #88c0d0;">${escapeHtml(title)}</h3>
+            <div class="nm-modal-body">${escapeHtml(content)}</div>
             <div style="display: flex; justify-content: flex-end; gap: 8px;">
                 ${copyText ? '<button class="nm-btn active" id="nm-modal-copy">Copy for NSFW Account</button>' : ''}
                 <button class="nm-btn" id="nm-modal-cancel">Close</button>
-                ${onApply ? `<button class="nm-btn active" id="nm-modal-apply">${applyLabel}</button>` : ''}
+                ${onApply ? `<button class="nm-btn active" id="nm-modal-apply">${escapeHtml(applyLabel)}</button>` : ''}
             </div>
         </div>
     `;
+    const closeModal = () => {
+        document.removeEventListener('keydown', onKeyDown);
+        overlay.remove();
+        if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus();
+    };
+    const onKeyDown = (e) => {
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            closeModal();
+        }
+    };
+    document.addEventListener('keydown', onKeyDown);
     document.body.appendChild(overlay);
-    overlay.querySelector('#nm-modal-cancel').addEventListener('click', () => overlay.remove());
+    const cancelBtn = overlay.querySelector('#nm-modal-cancel');
+    cancelBtn.addEventListener('click', closeModal);
+    cancelBtn.focus();
     if (copyText) {
         overlay.querySelector('#nm-modal-copy').addEventListener('click', async () => {
             await navigator.clipboard?.writeText(copyText);
@@ -61,7 +86,7 @@ function showProposalModal(title, content, options = {}) {
     if (onApply) {
         overlay.querySelector('#nm-modal-apply').addEventListener('click', () => {
             onApply();
-            overlay.remove();
+            closeModal();
         });
     }
 }
@@ -170,11 +195,25 @@ async function refreshChaptersDropdown() {
         });
         const data = await res.json();
         const chapters = data.chapters || [];
-        select.innerHTML = chapters.length
-            ? chapters.map(c => `<option value="${c}">${c}</option>`).join('')
-            : '<option value="">No chapters yet</option>';
+        select.replaceChildren();
+        if (chapters.length) {
+            for (const c of chapters) {
+                const opt = document.createElement('option');
+                opt.value = c;
+                opt.textContent = c;
+                select.appendChild(opt);
+            }
+        } else {
+            const opt = document.createElement('option');
+            opt.value = '';
+            opt.textContent = 'No chapters yet';
+            select.appendChild(opt);
+        }
     } catch (_) {
-        select.innerHTML = '<option value="">Unavailable</option>';
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'Unavailable';
+        select.replaceChildren(opt);
     }
 }
 
@@ -184,19 +223,29 @@ async function renderTiersUI(modelsList = []) {
     try {
         const data = await (await fetch('/api/plugins/st-cli-bridge/tiers', { headers: apiHeaders(false) })).json();
         const tiers = data.tiers || {};
-        disp.innerHTML = Object.entries(tiers).map(([key, cfg]) => {
-            const opts = Array.from(new Set([cfg.model, ...modelsList])).map(
-                m => `<option value="${m}" ${m === cfg.model ? 'selected' : ''}>${m}</option>`
-            ).join('');
-            return `
-                <div class="nm-tier-row" style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
-                    <strong style="min-width:130px;">${cfg.label}:</strong>
-                    <select class="nm-select nm-tier-select" data-tier="${key}" style="flex:1;">${opts}</select>
-                </div>
-            `;
-        }).join('');
+        disp.replaceChildren();
+        for (const [key, cfg] of Object.entries(tiers)) {
+            const row = document.createElement('div');
+            row.className = 'nm-tier-row';
+            row.style.cssText = 'display:flex;align-items:center;gap:6px;margin-bottom:6px;';
 
-        disp.querySelectorAll('.nm-tier-select').forEach(sel => {
+            const strong = document.createElement('strong');
+            strong.style.minWidth = '130px';
+            strong.textContent = `${cfg.label}:`;
+
+            const sel = document.createElement('select');
+            sel.className = 'nm-select nm-tier-select';
+            sel.dataset.tier = key;
+            sel.style.flex = '1';
+
+            for (const m of Array.from(new Set([cfg.model, ...modelsList]))) {
+                const opt = document.createElement('option');
+                opt.value = m;
+                opt.textContent = m;
+                opt.selected = m === cfg.model;
+                sel.appendChild(opt);
+            }
+
             sel.addEventListener('change', async (e) => {
                 const tier = e.target.dataset.tier;
                 const model = e.target.value;
@@ -206,9 +255,13 @@ async function renderTiersUI(modelsList = []) {
                     body: JSON.stringify({ tier, model })
                 });
             });
-        });
+
+            row.appendChild(strong);
+            row.appendChild(sel);
+            disp.appendChild(row);
+        }
     } catch (err) {
-        disp.innerHTML = `Error loading tiers: ${err.message}`;
+        disp.textContent = `Error loading tiers: ${err.message}`;
     }
 }
 

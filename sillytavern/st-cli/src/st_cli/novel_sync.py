@@ -4,6 +4,7 @@ import json
 import shutil
 import glob
 from datetime import datetime
+from .disk import atomic_write_json, atomic_write_text
 
 DEFAULT_ST_ROOT = r"E:\SillyTavern"
 DEFAULT_USER = "default-user"
@@ -123,8 +124,7 @@ def sync_story(story_name: str, st_root: str = DEFAULT_ST_ROOT, user: str = DEFA
     }
 
     card_file = os.path.join(char_out_dir, f"{card_name}.json")
-    with open(card_file, "w", encoding="utf-8") as f:
-        json.dump(card_data, f, indent=4, ensure_ascii=False)
+    atomic_write_json(card_file, card_data)
 
     # 1b. Optional isolated NSFW Handover Character Card (omitted from SFW Co-Author account by default)
     nsfw_card_name = f"{story_name}-nsfw"
@@ -162,8 +162,7 @@ def sync_story(story_name: str, st_root: str = DEFAULT_ST_ROOT, user: str = DEFA
                 "extensions": {}
             }
         }
-        with open(nsfw_card_file, "w", encoding="utf-8") as f:
-            json.dump(nsfw_card_data, f, indent=4, ensure_ascii=False)
+        atomic_write_json(nsfw_card_file, nsfw_card_data)
     elif os.path.isfile(nsfw_card_file):
         os.remove(nsfw_card_file)
 
@@ -215,8 +214,7 @@ def sync_story(story_name: str, st_root: str = DEFAULT_ST_ROOT, user: str = DEFA
         add_entry([stem, stem.replace("-", " ")], f"Summary: {s_name}", s_text, constant=is_const, order=80)
 
     lorebook_file = os.path.join(world_out_dir, f"{lorebook_name}.json")
-    with open(lorebook_file, "w", encoding="utf-8") as f:
-        json.dump({"entries": wi_entries}, f, indent=4, ensure_ascii=False)
+    atomic_write_json(lorebook_file, {"entries": wi_entries})
 
     # 2b. Build Shared On-Demand Writing Guides Lorebook (never constant/pre-loaded)
     guides_dir = os.path.join(NOVEL_MANAGER_ROOT, "writing-guides")
@@ -240,8 +238,7 @@ def sync_story(story_name: str, st_root: str = DEFAULT_ST_ROOT, user: str = DEFA
                     "disable": False
                 }
                 g_uid += 1
-        with open(guides_file, "w", encoding="utf-8") as f:
-            json.dump({"entries": guide_entries}, f, indent=4, ensure_ascii=False)
+        atomic_write_json(guides_file, {"entries": guide_entries})
 
     # 3. Lock SFW card -> Hydrogen - Medium + <story>-canon
     settings_file = os.path.join(user_dir, "settings.json")
@@ -273,8 +270,7 @@ def sync_story(story_name: str, st_root: str = DEFAULT_ST_ROOT, user: str = DEFA
         if not settings.get("world_info_budget_cap"):
             settings["world_info_budget_cap"] = 2048
 
-        with open(settings_file, "w", encoding="utf-8") as f:
-            json.dump(settings, f, indent=4, ensure_ascii=False)
+        atomic_write_json(settings_file, settings)
 
     return {
         "success": True,
@@ -319,8 +315,7 @@ def export_beats(story_name: str, st_root: str = DEFAULT_ST_ROOT, user: str = DE
     drafts_dir = os.path.join(get_story_dir(story_name), "drafts")
     os.makedirs(drafts_dir, exist_ok=True)
     out_file = os.path.join(drafts_dir, f"beats-{stamp}.md")
-    with open(out_file, "w", encoding="utf-8") as f:
-        f.write(f"# Played Beats: {story_name} ({stamp})\n\n" + "\n***\n\n".join(beats))
+    atomic_write_text(out_file, f"# Played Beats: {story_name} ({stamp})\n\n" + "\n***\n\n".join(beats))
 
     return {
         "success": True,
@@ -408,20 +403,21 @@ def import_legacy(source_dir: str, story_name: str, canonical_file: str = None) 
             files_imported.append(f"summaries/{os.path.basename(p)}")
 
     conflict_path = os.path.join(target_dir, "CONFLICTS_TO_TRIAGE.md")
-    with open(conflict_path, "w", encoding="utf-8") as f:
-        f.write(f"# Legacy Import Conflicts & Triage Ledger: {story_name}\n\n")
-        f.write(f"Source Directory: `{source_dir}`\n")
-        f.write(f"Canonical Priority: `{canonical_file or 'None (latest mtime used)'}`\n\n")
-        if conflicts:
-            f.write("## Detected Conflicts Across Iterations\n\n")
-            for c in conflicts:
-                f.write(f"- {c}\n")
-        else:
-            f.write("No conflicting multi-version files detected during synthesis.\n")
-
-        f.write("\n## Files Synthesized into Showrunner Bible\n\n")
-        for fi in files_imported:
-            f.write(f"- `{fi}`\n")
+    conflict_lines = [
+        f"# Legacy Import Conflicts & Triage Ledger: {story_name}\n\n",
+        f"Source Directory: `{source_dir}`\n",
+        f"Canonical Priority: `{canonical_file or 'None (latest mtime used)'}`\n\n",
+    ]
+    if conflicts:
+        conflict_lines.append("## Detected Conflicts Across Iterations\n\n")
+        for c in conflicts:
+            conflict_lines.append(f"- {c}\n")
+    else:
+        conflict_lines.append("No conflicting multi-version files detected during synthesis.\n")
+    conflict_lines.append("\n## Files Synthesized into Showrunner Bible\n\n")
+    for fi in files_imported:
+        conflict_lines.append(f"- `{fi}`\n")
+    atomic_write_text(conflict_path, "".join(conflict_lines))
 
     return {
         "success": True,

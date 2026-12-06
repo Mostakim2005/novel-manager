@@ -28,9 +28,9 @@ Complete start-to-finish flow from raw mixed inspiration through either the Two-
 #### Plain-English Walkthrough
 1. You speak or type freely—mixing ideas meant for the **current chapter**, a **future chapter**, **public lore**, **secret plots**, **characters**, **factions**, or **dialogue**.
 2. The **Intake Router** automatically sorts factual/future items into staging (creating lightweight **auto 1-line stubs** for minor new names without upfront DB prep) while passing your **creative beats and dialogue verbatim**.
-3. In **SFW Chapter Mode**, the Co-Author trials the chapter; **Advisor-Only** Character & Faction agents push back using **Five Mandatory Lenses (including Flaw Bias & Blind Spots)**; you modify or trigger a **Mid-Scene Discovery Pivot**; a **Hidden-Motive Firewall** strips raw motive checklists before **one unified Co-Author voice** writes the prose; a **Subtext Scalpel** trims over-explanation; and the **Blind Reader** (`reader.md` + optional 1–2 recent chapter excerpts) audits chapters only.
+3. In **SFW Chapter Mode**, the Co-Author trials the chapter; **Advisor-Only** Character & Faction agents push back using **Five Mandatory Lenses (including Flaw Bias & Blind Spots)** as strict JSON Schema; you modify or trigger an inline **Mid-Scene Discovery Pivot** (`FreezePrefix` from Draft/Scalpel back to Advisors); a schema-enforced **Hidden-Motive Firewall** strips raw motives before **one unified Co-Author voice** writes the prose; a **Defect-Driven Subtext Scalpel** emits a non-destructive diff; and the **Blind Reader** (`reader.md` + optional 1–2 recent chapter excerpts) audits chapters only.
 4. In **NSFW Mode**, you play turn-by-turn via SillyTavern (Phases 1–3) or native UI (Phase 4) with image/video studio, returning only a safe SFW delta.
-5. Before locking anything, the harness saves a **Pre-Chapter Snapshot**, and **only the Main Co-Author** commits approved updates.
+5. Before locking anything, the harness saves a WAL-safe **`VACUUM INTO` Pre-Chapter Snapshot**, and **only the Main Co-Author** commits approved updates via the Canon Diff Sheet.
 
 ```mermaid
 flowchart TB
@@ -42,13 +42,14 @@ flowchart TB
     classDef outputNode fill:#15803d,stroke:#14532d,color:#ffffff
     classDef exampleNode fill:#4338ca,stroke:#312e81,color:#ffffff
 
-    You(["1. You Dictate Mixed Ideas (Current/Future/Lore/Dialogue)"]):::startNode -->|"raw input"| Intake["2. Intake Router: Sorts Buckets + Auto 1-Line Stubs + Verbatim Beats"]:::processNode
+    You(["1. You Dictate Mixed Ideas (Current/Future/Lore/Dialogue)"]):::startNode -->|"raw input"| Intake["2. Intake Router -> Staging Triage + Auto 1-Line Stubs + Verbatim Beats"]:::processNode
 
     Intake -->|"SFW Novel Mode (Chapter-Wise)"| Trial["3A. Pass 1: Co-Author Builds Chapter Trial"]:::processNode
-    Trial -->|"filtered info + 5th Lens Flaw Bias"| Cast["4A. Advisor-Only Cast & Factions Critique (Never Write Prose)"]:::trapNode
-    Cast -.->|"pushback & sample moves"| Modify{"5A. Modify Plan or Trigger Mid-Scene Pivot"}:::gateNode
-    Modify -.->|"pivot mid-chapter"| Trial
-    Modify -->|"Hidden-Motive Firewall strips raw motives"| Draft["6A. Pass 2: Unified Co-Author Writes Prose + Subtext Scalpel"]:::processNode
+    Trial -->|"static-prefix + 5th Lens Flaw Bias"| Cast["4A. Advisor-Only Cast & Factions (JSON Schema Only)"]:::trapNode
+    Cast -.->|"pushback & sample moves"| Modify{"5A. Modify Plan (Delta Pass 2 / Skip)"}:::gateNode
+    Modify -->|"Schema Hidden-Motive Firewall + POV Partition"| Draft["6A. Unified Co-Author Drafts Prose + Defect Scalpel Diff"]:::processNode
+    Draft -.->|"Mid-Scene Pivot (MITS)"| FreezeOverview["FreezePrefix: Lock Prose Anchor + New run_id"]:::gateNode
+    FreezeOverview -->|"presence-filtered prefix"| Cast
     Draft -->|"Summaries + Optional 1-2 Ch Excerpts + Draft"| Reader["7A. Blind Reader Audits Chapters Only (Zero Secrets)"]:::trapNode
     Reader -.->|"flags plot holes or prose echoes"| Fix{"8A. You + Co-Author Fix Prose"}:::gateNode
 
@@ -130,9 +131,9 @@ The Two-Pass SFW Chapter Loop with Mandatory 5th Lens, Mid-Scene Discovery Pivot
 
 #### Plain-English Walkthrough
 1. **Pass 1 (Advisor-Only Pushback):** Character & Faction agents evaluate the trial through **Five Mandatory Lenses (including Flaw Bias & Blind Spots)** and return read-only pushback and sample dialogue/moves. They **never write final prose**.
-2. **Modify or Mid-Scene Discovery Pivot (`MITS`):** Edit the chapter plan—or if a scene unexpectedly catches fire halfway through, hit **Mid-Scene Pivot** to freeze what happened so far and re-poll agents from that turning point forward.
-3. **Firewall + Unified Voice + Subtext Scalpel:** The **Hidden-Motive Firewall** strips raw motive explanations before handing surface actions to **one unified Co-Author voice** to draft the prose. Next, the **Subtext & Bloat Scalpel** trims ~15–20% explanatory bloat before `prose_lint.py`.
-4. **Blind Reader + Snapshot Commit:** `reader.md` reads Arc + Chapter Summaries + optional last 1–2 locked chapter prose excerpts + Current Draft (zero secrets). After fixes, the harness auto-saves a **Pre-Chapter Snapshot** and **only the Main Co-Author** commits approved updates.
+2. **Modify or Mid-Scene Discovery Pivot (`MITS`):** Edit the chapter plan—or if a scene unexpectedly catches fire halfway through `Draft` or `Scalpel`, click **Pivot From Here** to enter `FreezePrefix`, locking what happened up to that paragraph anchor and re-polling scene-present advisors *from that midpoint forward* under a new `run_id`.
+3. **Schema Firewall + Unified Voice + Defect-Driven Scalpel:** Advisors return strict JSON Schema; the **Hidden-Motive Firewall** strips `hidden_motive` before handing surface actions and POV-partitioned facts to **one unified Co-Author voice**. Next, the **Defect-Driven Subtext Scalpel** emits a non-destructive inline diff (with `0%` cut allowed on tight prose) paired with `prose_lint.py`.
+4. **Blind Reader + `VACUUM INTO` Snapshot Commit:** `reader.md` reads Arc + Chapter Summaries + optional last 1–2 locked chapter prose excerpts + Current Draft (zero secrets). After fixes, the harness saves an immutable `VACUUM INTO` DB snapshot + content-addressed chapter snapshot and **only the Main Co-Author** commits approved updates via the Canon Diff Sheet.
 
 ```mermaid
 flowchart TB
@@ -145,26 +146,30 @@ flowchart TB
 
     Beats(["Locked Beats + Verbatim Intent"]):::startNode -->|"starts Pass 1"| Trial["Co-Author Builds Chapter Trial (or Discovery Chunk)"]:::processNode
 
-    subgraph Pass1["Pass 1: Parallel Advisor-Only Cast (5 Lenses incl. Flaw Bias)"]
+    subgraph Pass1["Pass 1: Parallel Advisor-Only Cast (5 Lenses incl. Flaw Bias — JSON Schema)"]
         Trial -->|"char A view"| CA["Char A Advisor: Pride, Blind Spots & Sample Move"]:::trapNode
         Trial -->|"char B view"| CB["Char B Advisor: Fear, Secrets & Sample Move"]:::trapNode
         Trial -->|"faction view"| FA["Faction Advisor: Politics & Supply Friction"]:::trapNode
     end
 
-    CA -.->|"feedback only (never writes prose)"| Triage1{"Human + Co-Author Modify Plan or Pivot Mid-Scene"}:::gateNode
+    CA -.->|"feedback only (never writes prose)"| Triage1{"Human + Co-Author Modify Plan"}:::gateNode
     CB -.->|"feedback only (never writes prose)"| Triage1
     FA -.->|"political pushback"| Triage1
-    Triage1 -.->|"Mid-Scene Discovery Pivot"| Trial
 
-    Triage1 -->|"Pass 2 actor commitments"| Firewall["Hidden-Motive Firewall (Strips HIDDEN_MOTIVE from Drafter)"]:::trapNode
-    Firewall -->|"surface actions, tells & dialogue ONLY"| Prose["Single-Voice Main Co-Author Drafts chXX.md"]:::processNode
-    Prose -->|"cuts 15-20% over-explanation"| Scalpel["Subtext & Bloat Scalpel + prose_lint.py"]:::processNode
+    Triage1 -->|"delta Pass 2 (or skip)"| Firewall["Schema Hidden-Motive Firewall (Strips hidden_motive)"]:::trapNode
+    Firewall -->|"surface actions + POV-partitioned facts"| Prose["Single-Voice Main Co-Author Drafts chXX.md"]:::processNode
+    Prose -.->|"Mid-Scene Pivot (MITS)"| Freeze["FreezePrefix: Lock Prose Anchor + New run_id"]:::gateNode
+    Prose -->|"defect-driven diff + prose_lint.py"| Scalpel["Defect-Driven Subtext Scalpel (Inline Accept/Reject Diff)"]:::processNode
+    Scalpel -.->|"Mid-Scene Pivot (MITS)"| Freeze
+    Freeze -->|"presence-filtered prefix"| CA
+    Freeze -->|"presence-filtered prefix"| CB
+    Freeze -->|"presence-filtered prefix"| FA
 
     Scalpel -->|"Arc/Ch Summaries + Optional 1-2 Ch Excerpts + Draft"| Blind["Blind Reader Agent (reader.md — Zero Secrets)"]:::trapNode
     Blind -.->|"flags plot holes or prose rhythm echoes"| Triage2{"Human + Co-Author Fix Prose Directly"}:::gateNode
 
-    Triage2 -->|"saves immutable Pre-Chapter Snapshot"| Snap[("Snapshot: pre-chXX")]:::outputNode
-    Snap -->|"exclusive Co-Author write"| Journals[("Committed Canon: Journals, Deaths, Factions & Summary")]:::outputNode
+    Triage2 -->|"VACUUM INTO + chapter snapshot"| Snap[("Snapshot: pre-chXX")]:::outputNode
+    Snap -->|"exclusive Co-Author write via Diff Sheet"| Journals[("Committed Canon: canon.db + Markdown")]:::outputNode
 
     subgraph Legend["Legend (Color Guide)"]
         L1(["Blue = Chapter Beats Start"]):::startNode
@@ -266,12 +271,12 @@ Six real-novelist craft gaps identified during architecture review—and the fin
 1. **"Committee Drift" (Overly Rational Cast) — *ADOPTED*:**
    - *Fix:* Elevated **Flaw Bias & Blind Spots** to a mandatory **5th Lens** in [AGENTS.md](file:///c:/Users/kazir/Documents/Agentic%20Harness/Novel%20Manager/AGENTS.md) and Concordia/TinyTroupe-style schemas so characters act from pride, wounds, and prejudice rather than cold game theory.
 2. **Mid-Scene Discovery (`MITS` Pivot) — *ADOPTED*:**
-   - *Fix:* Added a **Mid-Chapter Discovery Pivot** button so if a scene unexpectedly sparks halfway through, you freeze what happened and re-poll Character Advisors *from that midpoint forward* without forcing characters back onto stale Pass 1 rails.
+   - *Fix:* Added an inline **Pivot From Here** (`FreezePrefix`) transition from `Draft` and `Scalpel` back to presence-filtered Character/Faction Advisors under a monotonic `run_id` cancellation contract—freezing prose up to the chosen paragraph anchor without forcing characters back onto stale Pass 1 rails.
 3. **Multi-Chapter Pacing & Tonal Echoes — *ADOPTED*:**
    - *Note:* `reader.md` already receives **all locked Arc Summaries + recent Chapter Summaries** (zero secrets). *Upgrade:* Added **optional last 1–2 locked chapter prose excerpts** in `reader.md` so the Reader catches prose rhythm/ending echoes that summaries compress away.
 4. **Prep Addiction vs. Inspiration Flow — *ADOPTED*:**
    - *Fix:* Combined active mixed-input routing (`current chapter`, `future chapter`, `lore`, `dialogue`) with a **Focus Mode Canvas** and **Auto 1-Line Stubs**—zero upfront database forms before writing.
 5. **Multi-Pass Explanatory Bloat — *ADOPTED*:**
-   - *Fix:* Added the **Hidden-Motive Firewall** (strips raw motives from the Prose Drafter) + **Subtext & Bloat Scalpel Pass** (cuts ~15–20% over-explanation before `reader.md` checks clarity) + **Advisor-Only Cast rule** (only one unified Co-Author voice writes prose).
+   - *Fix:* Added the JSON-Schema **Hidden-Motive Firewall** (strips `hidden_motive` and partitions `<pov_perceivable_facts>`) + **Defect-Driven Subtext Scalpel Diff** (flags motive leaks/filter words with `0%` cut allowed—never a forced deletion quota—before `reader.md` checks clarity) + **Advisor-Only Cast rule** (only one unified Co-Author voice writes prose).
 6. **Fearless Rewriting & Branching — *ADOPTED*:**
-   - *Fix:* Added automatic **Pre-Chapter Snapshots (`snapshots/pre-chXX/`)** before every Backstage Canon Lock for 1-click rewinds or alternate-outcome branches.
+   - *Fix:* Added automatic **`VACUUM INTO` Pre-Chapter Snapshots (`snapshots/pre-chXX/`)** + `pre-rollback` safety snapshots before every Backstage Canon Lock for 1-click rewinds or alternate-outcome branches.

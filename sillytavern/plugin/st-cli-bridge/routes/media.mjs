@@ -2,12 +2,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { getNanoGptKey, ST_ROOT } from '../lib/config.mjs';
+import { atomicWriteFileSync, getNanoGptKey, ST_ROOT } from '../lib/config.mjs';
 
 const execFileAsync = promisify(execFile);
-const PYTHON_EXE = fs.existsSync('C:\\Users\\kazir\\AppData\\Local\\Python\\pythoncore-3.15-64\\python.exe')
-    ? 'C:\\Users\\kazir\\AppData\\Local\\Python\\pythoncore-3.15-64\\python.exe'
-    : 'python';
+const PYTHON_EXE = process.env.PYTHON_EXE
+    || (fs.existsSync('C:\\Users\\kazir\\AppData\\Local\\Python\\pythoncore-3.15-64\\python.exe')
+        ? 'C:\\Users\\kazir\\AppData\\Local\\Python\\pythoncore-3.15-64\\python.exe'
+        : 'python');
 
 function resolveUserKey(req) {
     const userDir = req?.user?.directories?.root;
@@ -31,7 +32,7 @@ function saveMediaFile(req, subfolder, filename, buffer) {
     fs.mkdirSync(outDir, { recursive: true });
     const safeFile = path.basename(filename).replace(/[^a-zA-Z0-9._-]/g, '_');
     const fullPath = path.join(outDir, safeFile);
-    fs.writeFileSync(fullPath, buffer);
+    atomicWriteFileSync(fullPath, buffer, null);
     return fullPath;
 }
 
@@ -151,7 +152,7 @@ export function registerMediaRoutes(router) {
             }
 
             const pyScript = `
-import json, re, sys, urllib.parse
+import ipaddress, json, re, socket, sys, urllib.parse
 import httpx
 from bs4 import BeautifulSoup
 
@@ -160,14 +161,44 @@ arg = sys.argv[2]
 limit = int(sys.argv[3])
 headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36"}
 
-with httpx.Client(follow_redirects=True, timeout=15.0, headers=headers) as client:
+def validate_public_url(raw_url: str) -> str:
+    parsed = urllib.parse.urlparse(raw_url)
+    if parsed.scheme.lower() not in ("http", "https") or not parsed.hostname:
+        raise ValueError("Only http:// and https:// URLs with a valid host are allowed.")
+    host = parsed.hostname.strip().lower()
+    if host in ("localhost", "localhost.localdomain") or host.endswith(".local") or host.endswith(".internal"):
+        raise ValueError(f"Blocked internal/local hostname: {host}")
+    try:
+        addr_infos = socket.getaddrinfo(host, parsed.port or (443 if parsed.scheme == "https" else 80), type=socket.SOCK_STREAM)
+    except socket.gaierror as exc:
+        raise ValueError(f"DNS resolution failed for {host}: {exc}") from exc
+    if not addr_infos:
+        raise ValueError(f"No IP addresses resolved for {host}")
+    for info in addr_infos:
+        ip_str = info[4][0].split("%")[0]
+        ip_obj = ipaddress.ip_address(ip_str)
+        if not ip_obj.is_global or ip_obj.is_loopback or ip_obj.is_private or ip_obj.is_link_local or ip_obj.is_multicast or ip_obj.is_reserved or ip_obj.is_unspecified:
+            raise ValueError(f"Blocked non-public IP address for {host}: {ip_str}")
+    return raw_url
+
+with httpx.Client(follow_redirects=False, timeout=15.0, headers=headers) as client:
     if mode == "url":
-        r = client.get(arg)
+        current_url = validate_public_url(arg)
+        r = None
+        for _ in range(5):
+            r = client.get(current_url)
+            if r.is_redirect and r.headers.get("location"):
+                next_url = urllib.parse.urljoin(str(r.url), r.headers["location"])
+                current_url = validate_public_url(next_url)
+                continue
+            break
+        if r is None or r.is_redirect:
+            raise ValueError("Too many redirects while fetching URL.")
         r.raise_for_status()
         soup = BeautifulSoup(r.text, "html.parser")
         for tag in soup(["script", "style", "nav", "footer", "header", "noscript", "aside"]):
             tag.decompose()
-        title = soup.title.get_text(" ", strip=True) if soup.title else arg
+        title = soup.title.get_text(" ", strip=True) if soup.title else current_url
         text = re.sub(r"\\s+", " ", soup.get_text(" ", strip=True)).strip()
         print(json.dumps({"title": title, "content": text[:limit]}, ensure_ascii=False))
     else:

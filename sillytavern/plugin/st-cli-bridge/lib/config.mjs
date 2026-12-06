@@ -33,12 +33,33 @@ export function resolveInside(baseDir, targetPath) {
     return resolvedTarget;
 }
 
+const WINDOWS_RESERVED_RE = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i;
+
 export function safeName(value) {
-    const cleaned = path.basename(String(value || '').trim());
-    if (!cleaned || cleaned.includes('..') || cleaned === '.' || cleaned === '..') {
+    const raw = String(value || '').trim();
+    if (!raw || /[\\/]/.test(raw) || /[\x00-\x1f<>:"|?*]/.test(raw)) {
+        throw new Error('Invalid identifier');
+    }
+    const cleaned = path.basename(raw);
+    if (!cleaned || cleaned.includes('..') || cleaned === '.' || WINDOWS_RESERVED_RE.test(cleaned)) {
         throw new Error('Invalid identifier');
     }
     return cleaned;
+}
+
+export function atomicWriteFileSync(targetPath, content, encoding = 'utf8') {
+    const dir = path.dirname(targetPath);
+    fs.mkdirSync(dir, { recursive: true });
+    const tmp = `${targetPath}.tmp.${process.pid}.${Date.now()}`;
+    try {
+        fs.writeFileSync(tmp, content, encoding);
+        fs.renameSync(tmp, targetPath);
+    } catch (err) {
+        try {
+            if (fs.existsSync(tmp)) fs.unlinkSync(tmp);
+        } catch (_) {}
+        throw err;
+    }
 }
 
 export function defaultTiers() {
@@ -74,9 +95,7 @@ export function loadTiers() {
 }
 
 export function saveTiers(tiers) {
-    const tmp = `${TIERS_FILE}.tmp.${process.pid}`;
-    fs.writeFileSync(tmp, JSON.stringify(tiers, null, 4), 'utf8');
-    fs.renameSync(tmp, TIERS_FILE);
+    atomicWriteFileSync(TIERS_FILE, JSON.stringify(tiers, null, 4), 'utf8');
 }
 
 /**
